@@ -63,7 +63,7 @@ def select_indices(rgb,truth):
     rng=np.random.default_rng(SEED)
     return {"low":rng.choice(order[:k],n,replace=False),"high":rng.choice(order[-k:],n,replace=False)}
 
-def main(args):
+def main(args,*,ranked=False):
     output=Path(args.output)
     if output.exists():raise FileExistsError(output)
     start=time.perf_counter();sanity();cv2.setNumThreads(1)
@@ -142,12 +142,12 @@ def main(args):
     assert len(query)==1444 and len(centers)==2304
     selected=("blank_full","contrast_full","contrast_matched","random_full")
     cases={}
-    def fit(a,b,seed):
+    def fit(a,b,seed,arm):
         if len(a)<4 or len(np.unique(a,axis=0))<4 or len(np.unique(b,axis=0))<4:
             return None,None
         p=cv2.UsacParams()
         p.threshold=threshold;p.maxIterations=iterations;p.confidence=.99;p.randomGeneratorState=seed
-        p.sampler=cv2.SAMPLING_UNIFORM;p.score=cv2.SCORE_METHOD_MAGSAC;p.isParallel=False
+        p.sampler=cv2.SAMPLING_PROSAC if arm.endswith('_prosac') else cv2.SAMPLING_UNIFORM;p.score=cv2.SCORE_METHOD_MAGSAC;p.isParallel=False
         try:return cv2.findHomography(a.astype(np.float64),b.astype(np.float64),p)
         except cv2.error:return None,None
     sift=cv2.SIFT_create()
@@ -193,10 +193,14 @@ def main(args):
             for i in range(2,7):
                 ts,tnative,zrgb=read_im(i);z=encode(zrgb);tf=sift_features(tnative);B=resize_map(ts,(SIZE,SIZE))
                 proposals={"sift_native_ratio":sift_matches(sf,tf,A,B)}
-                for k,m in maps(x,z).items():
+                score_maps=maps(x,z)
+                for k,m in score_maps.items():
                     proposals.update({k+"_"+j:v for j,v in propose(m).items()})
+                if ranked:
+                    from scripts.probe_registration_ranking import ranked_proposals
+                    proposals.update(ranked_proposals(score_maps,query,centers,gridxy))
                 # All blind fits, before reading reference H.
-                fits={k:[fit(a,b,seed) for seed in fit_seeds] for k,(a,b) in proposals.items()}
+                fits={k:[fit(a,b,seed,k) for seed in fit_seeds] for k,(a,b) in proposals.items()}
                 with tar.extractfile(f"H1to{i}p") as f:H=np.loadtxt(io.BytesIO(f.read()))
                 truth=B@H@np.linalg.inv(A)
                 if scene=="graf" and i==3:assert np.allclose(transform_points([[383.5,383.5]],truth),[[368.12558948,403.00096417]],atol=1e-6)
@@ -219,6 +223,8 @@ def main(args):
                             except cv2.error:oracle=None
                             row["oracle_attribution_only"]=reference_transfer(oracle,truth)
                         else:row["oracle_attribution_only"]={"status":"skipped_insufficient_well_spread_true_matches"}
+                    if k.endswith("_prosac"):
+                        row["prefix_true_fraction"]={str(q):float(gt[:max(1,int(q*len(gt)))].mean()) for q in (.1,.25,.5)}
                     result[k]=row
                 cases[f"{scene}/1-{i}"]=result
                 print(scene,i,[(k,v["n"],v["true_n"],sum(m["success8"] for m in v["fits"]),
@@ -237,7 +243,7 @@ def main(args):
                                  "valid":sum(m["status"]=="valid" for m in fs),
                                  "median_valid_p90":float(np.median([m["p90"] for m in fs if m["p90"] is not None])) if any(m["p90"] is not None for m in fs) else None,
                                  "mean_true_fraction":float(np.mean([r["true_fraction"] for r in rows]))}
-    result={"evidence":"blind_oxford_two_scene_registration","fitter":"cv2.UsacParams uniform MAGSAC, threshold8 normalized square coordinates",
+    result={"evidence":"blind_oxford_two_scene_registration_rank_gate" if ranked else "blind_oxford_two_scene_registration","fitter":"cv2.UsacParams uniform/PROSAC (suffix), MAGSAC, threshold8 normalized square coordinates",
             "opencv":cv2.__version__,"seeds":fit_seeds,"iterations":iterations,"threshold":threshold,
             "queries":len(query),"prior_sha256":hashlib.sha256(prior_path.read_bytes()).hexdigest(),
             "frozen_sha256":hashlib.sha256(gatepath.read_bytes()).hexdigest(),"cases":cases,"summary":summary,
@@ -249,4 +255,5 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for flag in ("baseline","prior","frozen","spair","dinov3-repo","weights","bark","graf","output"):p.add_argument("--"+flag,required=True)
     p.add_argument("--contrast",action="store_true",help="Use already frozen contrast candidate")
-    main(p.parse_args())
+    p.add_argument("--ranked",action="store_true",help="Add frozen confidence-ranked PROSAC controls")
+    args=p.parse_args();main(args,ranked=args.ranked)
