@@ -2,7 +2,7 @@
 
 Research prototype, private development. This project asks when frozen visual descriptors are overly sensitive to absolute image location, and whether a small one-pass feature correction can suppress spurious position matches while retaining useful geometry.
 
-**Status (2026-12-24):** guardrailed reference projection, grid-retrieval diagnostics, synthetic smoke test and a validation-only DINOv3/SPair runner. Real ViT-S/16 loading and a 256-pixel CUDA forward pass have been verified; no real-data metric yet. A proposed method is not established as novel or superior.
+**Status (2026-12-24):** guardrailed reference projection, grid-retrieval diagnostics, synthetic smoke test and a validation-only DINOv3/SPair runner. Real ViT-S/16 loading and the first SPair-71k validation-only baseline have been verified: 216 image pairs, raw versus fixed blank-SVD. A proposed method is not established as novel or superior.
 
 ## Run the independent CPU core
 
@@ -33,7 +33,7 @@ python -m scripts.pilot_spair --spair /path/to/SPair-val-portable \
   --output runs/spair-val-small-r20.json
 ```
 
-This runner selects validation only, records pair IDs, computes a normalized-black SVD reference, and compares rank-one, top-five, token-grid oracle and coordinate-trap rates. It uses discrete patch centers, **not** INSID3's official soft-argmax matcher; numerical results are not directly comparable to the published test PCK. The full SPair evaluation is pending. Checkpoint loading is strict and tensor-only; official ZIP checkouts can pass the verified commit via `--upstream-revision`.
+This runner selects validation only, records pair IDs, computes a normalized-black SVD reference, and compares rank-one, top-five, token-grid oracle and coordinate-trap rates. It uses discrete patch centers, **not** INSID3's official soft-argmax matcher; numerical results are not directly comparable to the published test PCK. The 216-pair validation pilot is complete; this is not the full official benchmark or a proposed method's evaluation. See [baseline results](docs/spair_pilot_2026-12-24.md). Checkpoint loading is strict and tensor-only; official ZIP checkouts can pass the verified commit via `--upstream-revision`.
 
 ## Research roadmap
 
