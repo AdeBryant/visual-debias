@@ -39,7 +39,7 @@ def confidence(rows):
             "pooled":{k:selective_risk(a,h,cat,COVERAGES) for k,a in global_rank.items()},
             "within":{k:within_pair_risk(a,h,pair,COVERAGES) for k,a in local.items()}}
 
-def main(args):
+def main(args,*,extra_score_hook=None,evaluator=confidence,evidence="matched_shams_development_only"):
     out=Path(args.output)
     if out.exists():raise FileExistsError(out)
     start=time.perf_counter()
@@ -98,6 +98,7 @@ def main(args):
             m=(r-alpha*(q@b.T))/np.sqrt(qn[:,None]*zn[None,:])
             sv["anchor_"+k]=separated_margin(m,grid,p,2.)
             if k=="blank_full":f=m.argmax(1)
+        if extra_score_hook is not None:sv.update(extra_score_hook(r,p,ax,az,idx,grid))
         return p,f,sv
     def add(rows,cat,pair,src,dst,idx,t,tc,threshold):
         p,f,sv=scores(src,dst,idx)
@@ -150,11 +151,11 @@ def main(args):
     cohorts={"spair":sp,"even":[r for r in sp if r["category"] in cats[::2]],
              "odd":[r for r in sp if r["category"] in cats[1::2]],"oxford":ox,
              **{s:[r for r in ox if r["category"]==s] for s in archives}}
-    all_result={k:confidence(v) for k,v in cohorts.items()}
+    all_result={k:evaluator(v) for k,v in cohorts.items()}
     es={d:{k:float(np.mean([v[k] for v in im.values()])) for k in arms} for d,im in energies.items()}
     assert len(energies["spair"])==250 and len(energies["oxford"])==12
     assert np.isclose(es["spair"]["blank_partial"],es["spair"]["random20_20261225"],atol=1e-6)
-    result={"evidence":"matched_shams_development_only","seed_list":SEEDS,"partial_strength":partial,"energy":es,
+    result={"evidence":evidence,"seed_list":SEEDS,"partial_strength":partial,"energy":es,
             "all":all_result,"elapsed_s":time.perf_counter()-start}
     with out.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2)
     for k,r in all_result.items():

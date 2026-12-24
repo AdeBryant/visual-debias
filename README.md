@@ -2,7 +2,7 @@
 
 Research prototype, private development. This project asks when frozen visual descriptors are overly sensitive to absolute image location, and whether a small one-pass feature correction can suppress spurious position matches while retaining useful geometry.
 
-**Status (2026-12-24):** guardrailed reference projection, grid-retrieval diagnostics, synthetic smoke test and a validation-only DINOv3/SPair runner. Real ViT-S/16 loading and the first SPair-71k validation-only baseline have been verified: 216 image pairs, raw versus fixed blank-SVD. A proposed method is not established as novel or superior.
+**Status (2026-12-25):** frozen DINOv3 experiments on 216 SPair validation pairs and 10 Oxford real-view pairs; matched energy controls, semantic and geometric diagnostics, selective confidence, and a conservative continuous-strength audit. Universal feature deletion and continuous confidence ranking did not pass the joint practical gates; do not treat these as a new superior algorithm. Independent holdout remains sealed. See [long-term roadmap](docs/long_term_roadmap.md), [matched shams](docs/anchor_shams_2026-12-25.md) and [continuous path](docs/continuous_path_2026-12-25.md).
 
 ## Run the independent CPU core
 
