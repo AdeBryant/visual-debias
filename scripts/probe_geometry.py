@@ -16,6 +16,7 @@ from scripts.probe_shift import translate
 from scripts.probe_energy import gaussian_decode
 from visual_debias.geometry import transform_points,grid_oracle,summarize_geometry
 from visual_debias.projection import fit_blank_basis,unit_rows
+from visual_debias.subspace import trace_contrast_basis
 from visual_debias.spair import validation_ids,pair_annotation,grid_centers,nearest_grid_ids
 
 def warp(rgb,H):
@@ -118,9 +119,12 @@ def main(args):
     for tag,m in moments.items():assert np.isclose(np.trace(m),prior["moments_trace"][tag],rtol=1e-7)
     bases={"blank":blank,"random":random,**{tag:basis_from_moment(m) for tag,m in moments.items()}}
     # Equal deletion budget on native CALIBRATION photos, not evaluation features.
+    contrast_eigenvalues=None
+    if args.contrast:
+        bases["contrast"],contrast_eigenvalues=trace_contrast_basis(moments["aligned"],moments["wrong"],RANK)
     energies={tag:float(np.mean([np.mean(np.sum((x@u)**2,axis=1)) for x in cal_native])) for tag,u in bases.items()}
-    budget=min(energies.values());strength={tag:float(1-np.sqrt(max(0.,1-budget/e))) for tag,e in energies.items()}
-    assert all(np.isclose(energies[k]*(2*v-v*v),budget) for k,v in strength.items())
+    budget=min(v for k,v in energies.items() if k!="contrast");strength={tag:float(1-np.sqrt(max(0.,1-budget/e))) for tag,e in energies.items()}
+    assert all(np.isclose(energies[k]*(2*v-v*v),min(budget,energies[k])) for k,v in strength.items())
     # The method names/configuration are frozen before any scoring.
     specs={**{tag+"_full":(tag,1.) for tag in bases},**{tag+"_matched":(tag,strength[tag]) for tag in bases}}
     # Confirm the calibration strengths exactly match prior frozen gate record.
@@ -156,7 +160,7 @@ def main(args):
     result={"evidence":"synthetic_planar_geometry_development_only","baseline_sha256":hashlib.sha256(baseline.read_bytes()).hexdigest(),
             "prior_sha256":hashlib.sha256(prior_path.read_bytes()).hexdigest(),"frozen_sha256":hashlib.sha256(gatepath.read_bytes()).hexdigest(),
             "n_images":len(evaluation),"n_queries_per_photo_transform_stratum":64,
-            "transforms":{n:h.tolist() for n,h in transforms().items()},"strengths":strength,"summary":{}}
+            "transforms":{n:h.tolist() for n,h in transforms().items()},"strengths":strength,"contrast_eigenvalues":None if contrast_eigenvalues is None else contrast_eigenvalues[:RANK].tolist(),"summary":{}}
     def aggregate(keys):
         v=[r for key in keys for r in records[key]]
         e,o,g,wrong=[np.concatenate([r[i] for r in v]) for i in range(4)]
@@ -177,4 +181,5 @@ def main(args):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for flag in ("baseline","prior","frozen","spair","dinov3-repo","weights","output"):p.add_argument("--"+flag,required=True)
+    p.add_argument("--contrast",action="store_true",help="Add one predeclared trace-contrast candidate")
     main(p.parse_args())

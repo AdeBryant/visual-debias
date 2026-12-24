@@ -14,6 +14,7 @@ from scripts.probe_origin import SIZE,GRID,STRIDE,C,RANK,SEED,OFFSETS,shifted_ro
 from scripts.probe_shift import translate
 from scripts.probe_energy import gaussian_decode
 from visual_debias.projection import fit_blank_basis,unit_rows
+from visual_debias.subspace import trace_contrast_basis
 from visual_debias.spair import validation_ids,pair_annotation,grid_centers,nearest_grid_ids
 
 def deletion_sensitivity(rows,method,reference):
@@ -94,10 +95,13 @@ def main(args):
                 d=a-b;moments[tag]+=d.T@d
     for tag,m in moments.items():assert np.isclose(np.trace(m),prior["moments_trace"][tag],rtol=1e-7)
     bases={"blank":blank,"random":random,**{tag:basis_from_moment(m) for tag,m in moments.items()}}
-    # Equal caloric budget on native CALIBRATION photos, not evaluation features.
+    # Equal deletion budget on native CALIBRATION photos, not evaluation features.
+    contrast_eigenvalues=None
+    if args.contrast:
+        bases["contrast"],contrast_eigenvalues=trace_contrast_basis(moments["aligned"],moments["wrong"],RANK)
     energies={tag:float(np.mean([np.mean(np.sum((x@u)**2,axis=1)) for x in cal_native])) for tag,u in bases.items()}
-    budget=min(energies.values());strength={tag:float(1-np.sqrt(max(0.,1-budget/e))) for tag,e in energies.items()}
-    assert all(np.isclose(energies[k]*(2*v-v*v),budget) for k,v in strength.items())
+    budget=min(v for k,v in energies.items() if k!="contrast");strength={tag:float(1-np.sqrt(max(0.,1-budget/e))) for tag,e in energies.items()}
+    assert all(np.isclose(energies[k]*(2*v-v*v),min(budget,energies[k])) for k,v in strength.items())
     # The method names/configuration are frozen before any scoring.
     specs={**{tag+"_full":(tag,1.) for tag in bases},**{tag+"_matched":(tag,strength[tag]) for tag in bases}}
     eval_energies={}
@@ -118,7 +122,7 @@ def main(args):
             assert np.min(denom)>1e-8
             scores[tag]=(raw-alpha*(sp[name][idx]@zp[name].T))/denom
         # Fixed query-input-only FoRIS-style approximation, not published keypoint runner.
-        gate=float(unit_rows(s[idx].mean(0,keepdims=True))@unit_rows(z.mean(0,keepdims=True)).T)<.8
+        gate=(unit_rows(s[idx].mean(0,keepdims=True))@unit_rows(z.mean(0,keepdims=True)).T).item()<.8
         gate_count+=int(gate);scores["foris_style"]=scores["blank_full"] if gate else raw
         distances=np.linalg.norm(tc[None,:,:]-t[:,None,:],axis=-1);valid=distances<=.1*scale
         assert valid.any(1).all()
@@ -149,18 +153,20 @@ def main(args):
         n=sum(row["n"] for row in rows)
         assert np.isclose((r["fix"]-r["harm"])/n,r["micro_top1"]-summary_all["raw"]["micro_top1"])
     sensitivity={tag:{ref:deletion_sensitivity(rows,tag,ref) for ref in ("raw","blank_full")}
-                 for tag in ("aligned_full","origin_full","aligned_matched","origin_matched")}
+                 for tag in ("aligned_full","origin_full","aligned_matched","origin_matched",*(("contrast_full","contrast_matched") if args.contrast else ()))}
     eval_energy={tag:float(np.mean([d[tag] for d in eval_energies.values()])) for tag in bases}
     result={"evidence":"frozen_basis_development_category_split_only","baseline_sha256":hashlib.sha256(baseline.read_bytes()).hexdigest(),
             "prior_sha256":hashlib.sha256(prior_path.read_bytes()).hexdigest(),"n_pairs":len(rows),
             "n_images":len(eval_energies),"n_queries":sum(r["n"] for r in rows),
             "splits":prior["splits"],"calibration_native_energy":energies,"matched_budget":budget,"matched_strength":strength,
             "eval_native_energy":eval_energy,"eval_matched_energy":{tag:e*(2*strength[tag]-strength[tag]**2) for tag,e in eval_energy.items()},
-            "foris_style_gate_pairs":gate_count,"summary":summary_all,"sensitivity":sensitivity,"elapsed_s":time.perf_counter()-start}
+            "contrast_eigenvalues":None if contrast_eigenvalues is None else contrast_eigenvalues[:RANK].tolist(),"foris_style_gate_pairs":gate_count,"summary":summary_all,"sensitivity":sensitivity,"elapsed_s":time.perf_counter()-start}
     # Local aggregate-by-pair data retained for audit only; no images/features persisted.
     with output.open("x",encoding="utf-8") as f:json.dump({**result,"pair_records":rows},f,indent=2)
     print(json.dumps(result,indent=2))
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for flag in ("baseline","prior","spair","dinov3-repo","weights","output"):p.add_argument("--"+flag,required=True)
+    p.add_argument("--contrast",action="store_true",help="Add one predeclared trace-contrast candidate")
     main(p.parse_args())
+
