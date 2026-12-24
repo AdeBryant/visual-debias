@@ -52,3 +52,19 @@ def routing_curve(priority,raw_hit,fallback_hit,changed,budgets=(.1,.25,.5,1.)):
                          "accuracy":float((a.sum()+fixes-harms)/len(p)),
                          "oracle_upper_net":min(n,int((~a&b).sum()))}
     return result
+
+def within_pair_risk(confidence, hit, pairs, coverages=(.5,.75,.9,1.)):
+    """Select equal per-pair fractions (floor, minimum one); include every pair."""
+    c=np.asarray(confidence,float);h=np.asarray(hit,bool);p=np.asarray(pairs)
+    if c.ndim!=1 or h.shape!=c.shape or p.shape!=c.shape or not len(c) or not np.isfinite(c).all():
+        raise ValueError("Invalid pair arrays")
+    groups=[np.flatnonzero(p==v) for v in np.unique(p)]
+    orders=[idx[np.argsort(-c[idx],kind="stable")] for idx in groups]
+    result={}
+    for r in coverages:
+        if not 0<r<=1:raise ValueError("Invalid coverage")
+        kept=[h[o[:max(1,int(np.floor(r*len(o))))]] for o in orders]
+        n=sum(len(k) for k in kept);correct=sum(int(k.sum()) for k in kept)
+        result[str(r)]={"accepted":n,"correct":correct,"actual_coverage":n/len(c),
+                       "risk":1-correct/n,"pair_macro_risk":float(np.mean([1-k.mean() for k in kept]))}
+    return result

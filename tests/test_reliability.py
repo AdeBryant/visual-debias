@@ -17,3 +17,11 @@ class ReliabilityTests(unittest.TestCase):
         self.assertEqual(r["1.0"]["accuracy"],.5)
     def test_invalid(self):
         with self.assertRaises(ValueError):routing_curve([1],[1],[0],[0])
+
+    def test_pair_coverage(self):
+        from visual_debias.reliability import within_pair_risk
+        r=within_pair_risk([9,8,7,0,1],[1,1,0,0,1],["a","a","a","b","b"],(.5,1.))
+        self.assertEqual(r["0.5"]["accepted"],2)
+        self.assertEqual(r["0.5"]["correct"],2)
+        self.assertAlmostEqual(r["1.0"]["pair_macro_risk"],(1/3+1/2)/2)
+        self.assertEqual(within_pair_risk([1],[0],["x"])["0.5"]["accepted"],1)
