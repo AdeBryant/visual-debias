@@ -63,7 +63,7 @@ def select_indices(rgb,truth):
     rng=np.random.default_rng(SEED)
     return {"low":rng.choice(order[:k],n,replace=False),"high":rng.choice(order[-k:],n,replace=False)}
 
-def main(args,*,ranked=False):
+def main(args,*,ranked=False,local=False):
     output=Path(args.output)
     if output.exists():raise FileExistsError(output)
     start=time.perf_counter();sanity();cv2.setNumThreads(1)
@@ -141,7 +141,7 @@ def main(args,*,ranked=False):
     query=source_interior((GRID,GRID),margin=5)
     assert len(query)==1444 and len(centers)==2304
     selected=("blank_full","contrast_full","contrast_matched","random_full")
-    cases={}
+    cases={};local_info={}
     def fit(a,b,seed,arm):
         if len(a)<4 or len(np.unique(a,axis=0))<4 or len(np.unique(b,axis=0))<4:
             return None,None
@@ -199,6 +199,10 @@ def main(args,*,ranked=False):
                 if ranked:
                     from scripts.probe_registration_ranking import ranked_proposals
                     proposals.update(ranked_proposals(score_maps,query,centers,gridxy))
+                if local:
+                    from scripts.probe_local_registration import local_proposals
+                    proposed,info=local_proposals(score_maps,query,centers,gridxy)
+                    proposals.update(proposed);local_info[f'{scene}/1-{i}']=info
                 # All blind fits, before reading reference H.
                 fits={k:[fit(a,b,seed,k) for seed in fit_seeds] for k,(a,b) in proposals.items()}
                 with tar.extractfile(f"H1to{i}p") as f:H=np.loadtxt(io.BytesIO(f.read()))
@@ -243,10 +247,10 @@ def main(args,*,ranked=False):
                                  "valid":sum(m["status"]=="valid" for m in fs),
                                  "median_valid_p90":float(np.median([m["p90"] for m in fs if m["p90"] is not None])) if any(m["p90"] is not None for m in fs) else None,
                                  "mean_true_fraction":float(np.mean([r["true_fraction"] for r in rows]))}
-    result={"evidence":"blind_oxford_two_scene_registration_rank_gate" if ranked else "blind_oxford_two_scene_registration","fitter":"cv2.UsacParams uniform/PROSAC (suffix), MAGSAC, threshold8 normalized square coordinates",
+    result={"evidence":"blind_oxford_two_scene_local_geometry" if local else ("blind_oxford_two_scene_registration_rank_gate" if ranked else "blind_oxford_two_scene_registration"),"fitter":"cv2.UsacParams uniform/PROSAC (suffix), MAGSAC, threshold8 normalized square coordinates",
             "opencv":cv2.__version__,"seeds":fit_seeds,"iterations":iterations,"threshold":threshold,
             "queries":len(query),"prior_sha256":hashlib.sha256(prior_path.read_bytes()).hexdigest(),
-            "frozen_sha256":hashlib.sha256(gatepath.read_bytes()).hexdigest(),"cases":cases,"summary":summary,
+            "frozen_sha256":hashlib.sha256(gatepath.read_bytes()).hexdigest(),"cases":cases,"summary":summary,"local_info":local_info,
             "elapsed_s":time.perf_counter()-start}
     with output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2)
     for scene,s in summary.items():print(scene,[(k,v["success8"],v["success16"],round(v["mean_true_fraction"],3),v["all_seed_success8_pairs"]) for k,v in s.items()])
@@ -256,4 +260,5 @@ if __name__=="__main__":
     for flag in ("baseline","prior","frozen","spair","dinov3-repo","weights","bark","graf","output"):p.add_argument("--"+flag,required=True)
     p.add_argument("--contrast",action="store_true",help="Use already frozen contrast candidate")
     p.add_argument("--ranked",action="store_true",help="Add frozen confidence-ranked PROSAC controls")
-    args=p.parse_args();main(args,ranked=args.ranked)
+    p.add_argument('--local',action='store_true',help='Add fixed local affinity diagnostic')
+    args=p.parse_args();main(args,ranked=args.ranked,local=args.local)
