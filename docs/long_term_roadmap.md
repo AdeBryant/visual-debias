@@ -1,0 +1,25 @@
+# R&D charter and next gates (2026-12-24)
+
+Goal: develop a genuinely useful, professional visual foundation model controllable spatial intervention/matching open-source project meeting or exceeding the relevant quality level of funded Golden Seed projects. Not a funding guarantee. The project is private while research and release-readiness are being evaluated, no third-party material bundled.
+
+The research effort must proceed without the owner prompting each step. Send progress only for a meaningful milestone or necessary decision, and keep working afterward. Stop with a comprehensive report only when the goal is achieved or there is sufficiently clear evidence of failure after testing plausible distinct paths. No open-ended hyperparameter searching.
+
+## Starting point
+
+- Frozen DINOv3-S/16, Windows RTX 4080 SUPER, public official SPair validation data, verified weights and model. Tested independent core and portable Windows preparation.
+- Locked development cohort (216 pairs, 250 images, 1566 queries); image-disjoint holdout (244 pairs, 71 images, 17 categories, no dogs) sealed except the ID-only manifest. Official test unopened. All comparable experiments use fixed matching protocol unless explicitly labeled.
+- Diagnoses: fixed blank-SVD pair mean gains, point micro declines; easy aligned content translation saturated; strict coordinate traps uncommon; same-size union gives modest headroom but classical score and reverse-rank fusion fail to improve pair-mean top-one. See previous reports, including equal candidate budget.
+- Keep actual benchmark performance, control experiments, novelty claims, and product utility separate. Never call a local synthetic or development result a published benchmark score.
+
+## Active scientific gate
+
+1. Establish whether the phenomenon matters under difficult but known-content interventions, not only easy shifts. Predeclare subpatch shifts, valid common interior, explicit interpolation, low-texture/repeated pattern strata without label leakage, and alternative image/context changes. Compare fixed rank under resolution/scale while reporting sampling limits. No new correction until the residual is demonstrated.
+2. Establish competitive controls: original, fixed projection, adaptive position correction (FoRIS-style faithful implementation or clearly labeled approximation), simple normalized score blending, rank fusion and reverse consistency already tested. Assess geometry retention with an independent appropriate test, e.g. planar transformations, not just Top-1. Consult direct source literature and distinguish benchmark/protocol.
+3. Form one falsifiable candidate mechanism at a time, with a predeclared comparison and stop condition. Spatial nuisance vs genuine relation preservation is a hypothesis; neither generic fusion nor a stronger projection is innovative. Stop investigating a mechanism if gains evaporate under equal budget, arise from leakage, or trade off required geometry for matching. If this mechanism fails, evaluate adjacent professional visual-foundation-model reliability or controllable intervention hypotheses within the scope; maintain reusable outputs and choose by evidence, not by promise.
+4. Freeze model, inference algorithm and hyperparameters before accessing the 244-pair holdout for independent validation. Report pair-mean, point-micro, per-category limits, uncertainty and runtime/memory on the same hardware. Do not tune on holdout. A win against one weak baseline alone is not completion. No official test opening without a justified locked plan; preserve evaluation discipline.
+
+## Engineering and Golden Seed readiness
+
+Advance from research prototype to usable library only when the empirical evidence and meaningful technical distinction support doing so. Prepare stable API/CLI, independent installation and sample demo, unit/integration tests, reproducible protocols and config, CPU/CUDA resource evidence, bilingual documentation, clear ownership/license compatibility and third-party data/weights exclusion, real-use examples across suitable tasks and concise comparison with actual strong funded open-source projects. Evaluate against the official relevant submission criteria when available, rather than assuming a numeric funding threshold. Public release/licensing decisions require owner review; keep project private pending that decision.
+
+Success: documented defensible technical distinction with credible reproducible comparative evidence, usable engineering and real applications, and explicit readiness comparison. Failure: multiple reasonable scoped hypotheses tested with transparent, fair controls and current prior art show no meaningful advantage or practical value, with no reasonable remaining path under available resources. A single negative experiment, an idle computer, an intermediate report, or a revised hypothesis is explicitly not a stop condition. In either terminal outcome, provide the owner a comprehensive report, evidence, deliverables, and conclusions.

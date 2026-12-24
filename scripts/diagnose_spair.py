@@ -60,7 +60,7 @@ def run(args):
     rank_hist={a:Counter() for a in ("raw","fixed")}
     disp=defaultdict(Counter)
     pair_rates=defaultdict(list)
-    union=Counter()
+    cycle=Counter(); cycle_pairs=defaultdict(list); union=Counter(); matched=Counter(); m_hist=Counter(); comparisons=defaultdict(Counter); matched_pair_rates=defaultdict(list); blend_pair_rates=[]
     chosen={}
     def get_order(q,t):
         score=unit_rows(q)@unit_rows(t).T
@@ -80,17 +80,62 @@ def run(args):
         qi=nearest_grid_ids(q,sc)
         valid=np.linalg.norm(tc[None,:,:]-t[:,None,:],axis=-1)<=.1*scale
         assert valid.any(1).all()
-        ranks=[]; orders=[]
+        ranks=[]; orders=[]; score_maps=[]
         for tag,a,b in (("raw",ra,rb),("fixed",fa,fb)):
-            _,order=get_order(a[qi],b)
-            orders.append(order)
+            score,order=get_order(a[qi],b)
+            orders.append(order); score_maps.append(score)
             good=np.take_along_axis(valid,order,axis=1)
             rank=1+np.argmax(good,axis=1)
             ranks.append(rank)
             rank_hist[tag].update(bucket(int(x)) for x in rank)
             pair_rates[tag].append([float((rank==1).mean()),float((rank<=5).mean())])
         raw,fixed=ranks
+        # Exact same per-query budget as the deduplicated two-arm shortlist.
+        m=np.asarray([len(set(oa[:5]).union(ob[:5])) for oa,ob in zip(*orders)])
+        m_hist.update(int(x) for x in m)
+        hit_union=np.minimum(raw,fixed)<=5
+        hit_raw=raw<=m
+        hit_fixed=fixed<=m
+        for tag,hit in (("union",hit_union),("raw_m",hit_raw),("fixed_m",hit_fixed)):
+            matched[tag]+=int(hit.sum())
+            matched_pair_rates[tag].append(float(hit.mean()))
+        for tag,hit in (("raw_m",hit_raw),("fixed_m",hit_fixed)):
+            comparisons[tag]["union_only"]+=int((hit_union & ~hit).sum())
+            comparisons[tag]["single_only"]+=int((~hit_union & hit).sum())
+            comparisons[tag]["both"]+=int((hit_union & hit).sum())
+        # Identical L2-normalized cosine score maps, fixed 50:50 blend.
+        blend_order=np.argsort(-(.5*score_maps[0]+.5*score_maps[1]),axis=1,kind="stable")
+        blend_rank=1+np.argmax(np.take_along_axis(valid,blend_order,axis=1),axis=1)
+        matched["blend_top1"]+=int((blend_rank==1).sum())
+        matched["blend_top5"]+=int((blend_rank<=5).sum())
+        matched["blend_top10"]+=int((blend_rank<=10).sum())
+        blend_pair_rates.append([float((blend_rank==1).mean()),float((blend_rank<=5).mean())])
         inverse=[np.argsort(o,axis=1,kind='stable')+1 for o in orders]
+        # Fixed reverse-rank consistency, no labels used for selection. Use
+        # every source patch as a reverse candidate (not keypoint labels).
+        lists=[np.union1d(oa[:5],ob[:5]) for oa,ob in zip(*orders)]
+        all_targets=np.unique(np.concatenate([np.concatenate(lists),np.concatenate([oa[:mm] for oa,mm in zip(orders[0],m)]),np.concatenate([ob[:mm] for ob,mm in zip(orders[1],m)])]))
+        backward=[unit_rows(bb[all_targets])@unit_rows(aa).T for aa,bb in ((ra,rb),(fa,fb))]
+        target_lookup={int(x):i for i,x in enumerate(all_targets)}
+        for tag in ("union","raw_m","fixed_m"):
+            chosen_hits=[]
+            for j,mm in enumerate(m):
+                candidates=lists[j] if tag=="union" else orders[0 if tag=="raw_m" else 1][j,:mm]
+                ii=np.array([target_lookup[int(c)] for c in candidates])
+                qidx=qi[j]
+                rr=[]
+                for back in backward:
+                    scores=back[ii]
+                    actual=scores[:,qidx,None]
+                    # rank including stable source-index tie order
+                    rr.append(1+((scores>actual)|((scores==actual)&(np.arange(scores.shape[1])[None,:]<qidx))).sum(1))
+                reverse=np.minimum(rr[0],rr[1])
+                scores_forward=1./(60+inverse[0][j,candidates])+1./(60+inverse[1][j,candidates])
+                ordered=np.lexsort((candidates,-scores_forward,reverse))
+                pred=candidates[ordered[0]]
+                chosen_hits.append(bool(valid[j,pred]))
+            cycle[tag]+=sum(chosen_hits)
+            cycle_pairs[tag].append(float(np.mean(chosen_hits)))
         # Fixed reciprocal rank fusion, a standard no-training comparator, not a novel method.
         fused=np.argsort(-(1./(60+inverse[0])+1./(60+inverse[1])),axis=1,kind='stable')
         fused_rank=1+np.argmax(np.take_along_axis(valid,fused,axis=1),axis=1)
@@ -154,7 +199,7 @@ def run(args):
     result={"evidence":"locked_validation_mechanism_diagnostic",
             "baseline_count":len(ids),"query_count":sum(transitions.values()),
             "query_transitions":dict(transitions),"first_correct_rank_histogram":dict(rank_hist),
-            "candidate_union":dict(union),"rrf60_pair_mean":np.mean(pair_rates["rrf60"],axis=0).tolist(),"normalized_displacement_bins":dict(disp),
+            "candidate_union":dict(union),"cycle_top1":dict(cycle),"cycle_pair_mean_top1":{k:float(np.mean(v)) for k,v in cycle_pairs.items()},"exact_budget_counts":dict(matched),"union_size_histogram":dict(m_hist),"equal_budget_unique_hits":dict(comparisons),"exact_budget_pair_mean":{k:float(np.mean(v)) for k,v in matched_pair_rates.items()},"blend50_pair_mean":np.mean(blend_pair_rates,axis=0).tolist(),"rrf60_pair_mean":np.mean(pair_rates["rrf60"],axis=0).tolist(),"normalized_displacement_bins":dict(disp),
             "shift_protocol":"18 source photos chosen by first locked pair/category; exact -/+4 whole-patch horizontal shift, black padding; matched pixel patches verified identical; common visible region only; transformed context differs; no learned correction",
             "shift_counts":dict(shift_scores),
             "shift_case_mean_exact_top1":{k:float(np.mean(v)) for k,v in shift_image_means.items()},
