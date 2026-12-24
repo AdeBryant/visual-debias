@@ -20,8 +20,10 @@ from visual_debias.spair import validation_ids, pair_annotation, grid_centers, n
 
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--evidence", choices=["spair_val", "synthetic_fixture"], default="spair_val")
     p.add_argument("--spair", type=Path, required=True, help="SPair-71k root (contains Layout)")
     p.add_argument("--dinov3-repo", type=Path, required=True, help="Local official Meta checkout")
+    p.add_argument("--upstream-revision", default=None, help="Verified commit of official ZIP checkout if no .git exists")
     p.add_argument("--weights", type=Path, required=True, help="Locally authorized weights")
     p.add_argument("--model", choices=["small", "base"], default="small")
     p.add_argument("--size", type=int, default=768)
@@ -53,6 +55,10 @@ def main():
     for path in (args.weights, args.dinov3_repo / "hubconf.py"):
         if not path.is_file():
             raise FileNotFoundError(path)
+    if args.evidence == "spair_val":
+        full_ids = (args.spair / "Layout/large/val.txt").read_text().splitlines()
+        if len([i for i in full_ids if i.strip()]) != 5384:
+            raise ValueError("Expected official 5,384-pair validation manifest; synthetic inputs must be explicitly labeled")
     ids = validation_ids(args.spair, per_category=args.per_category, seed=args.seed)
     # Validate all data references before loading model or reserving GPU memory.
     for pair in ids:
@@ -67,8 +73,14 @@ def main():
     torch.backends.cuda.matmul.allow_tf32 = False
     model_name = "dinov3_vits16" if args.model == "small" else "dinov3_vitb16"
     # User-approved upstream code loaded locally, never fetched or redistributed here.
-    model = torch.hub.load(str(args.dinov3_repo.resolve()), model_name, source="local",
-                           weights=str(args.weights.resolve())).eval().to(args.device)
+    sys.path.insert(0, str(args.dinov3_repo.resolve()))
+    from dinov3.hub import backbones
+    model = getattr(backbones, model_name)(pretrained=False)
+    # Explicit tensor-only deserialization; no torch.hub cache copy or network access.
+    state = torch.load(str(args.weights.resolve()), map_location="cpu", weights_only=True)
+    model.load_state_dict(state, strict=True)
+    del state
+    model = model.eval().to(args.device)
     mean = torch.tensor([.485, .456, .406], device=args.device)[None, :, None, None]
     std = torch.tensor([.229, .224, .225], device=args.device)[None, :, None, None]
 
@@ -113,9 +125,11 @@ def main():
         rows.append(row)
 
     def git_revision():
+        if args.upstream_revision is not None:
+            return args.upstream_revision
         try:
             return subprocess.check_output(["git", "-C", str(args.dinov3_repo), "rev-parse", "HEAD"],
-                                           text=True).strip()
+                                           text=True, stderr=subprocess.DEVNULL).strip()
         except (OSError, subprocess.CalledProcessError):
             return "unknown"
 
@@ -129,7 +143,7 @@ def main():
         summary[arm]["trap_rate"] = (sum(r[arm]["trap_eligible"] * (r[arm]["trap_rate"] or 0.)
                                                for r in rows) / eligible) if eligible else None
     result = {
-        "split": "val", "protocol": "grid-only pair-mean topk; not published PCK",
+        "evidence": args.evidence, "split": "val" if args.evidence == "spair_val" else "synthetic", "protocol": "grid-only pair-mean topk; not published PCK",
         "model": model_name, "weight_sha256": sha256_file(args.weights), "upstream_revision": git_revision(),
         "size": args.size, "rank": args.rank, "basis": "normalized black", "projection_dtype": "float64",
         "encoder_dtype": "float32 input, no autocast", "torch_version": torch.__version__,

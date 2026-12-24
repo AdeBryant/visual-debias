@@ -2,7 +2,7 @@
 
 Research prototype, private development. This project asks when frozen visual descriptors are overly sensitive to absolute image location, and whether a small one-pass feature correction can suppress spurious position matches while retaining useful geometry.
 
-**Status (2026-12-24):** guardrailed reference projection, grid-retrieval diagnostics, synthetic smoke test and a validation-only DINOv3/SPair runner. No real-model result yet. A proposed method is not established as novel or superior.
+**Status (2026-12-24):** guardrailed reference projection, grid-retrieval diagnostics, synthetic smoke test and a validation-only DINOv3/SPair runner. Real ViT-S/16 loading and a 256-pixel CUDA forward pass have been verified; no real-data metric yet. A proposed method is not established as novel or superior.
 
 ## Run the independent CPU core
 
@@ -20,14 +20,20 @@ Synthetic test deliberately separates position from content and shifts the latte
 
 Obtain the [official DINOv3 checkout and checkpoint](https://github.com/facebookresearch/dinov3) under its own terms and the [official SPair-71k archive](https://cvlab.postech.ac.kr/research/SPair-71k/) separately. Install the appropriate PyTorch and DINOv3 dependencies in an isolated environment. No third-party model or dataset is bundled.
 
+On Windows, the official pair filenames contain colons. Prepare a portable validation-only tree from the full official archive (also works on Linux):
+
 ```bash
-python scripts/pilot_spair.py --spair /path/to/SPair-71k \
+python -m scripts.prepare_spair_val --archive /path/to/SPair-71k.tar.gz --output /path/to/SPair-val-portable
+```
+
+```bash
+python -m scripts.pilot_spair --spair /path/to/SPair-val-portable \
   --dinov3-repo /path/to/dinov3 --weights /path/to/dinov3_vits16_pretrain_lvd1689m-08c60483.pth \
   --model small --size 768 --rank 20 --device cuda \
   --output runs/spair-val-small-r20.json
 ```
 
-This runner selects validation only, records pair IDs, computes a normalized-black SVD reference, and compares rank-one, top-five, token-grid oracle and coordinate-trap rates. It uses discrete patch centers, **not** INSID3's official soft-argmax matcher; numerical results are not directly comparable to the published test PCK. Optional path not yet end-to-end tested with actual weights or dataset.
+This runner selects validation only, records pair IDs, computes a normalized-black SVD reference, and compares rank-one, top-five, token-grid oracle and coordinate-trap rates. It uses discrete patch centers, **not** INSID3's official soft-argmax matcher; numerical results are not directly comparable to the published test PCK. The full SPair evaluation is pending. Checkpoint loading is strict and tensor-only; official ZIP checkouts can pass the verified commit via `--upstream-revision`.
 
 ## Research roadmap
 

@@ -1,8 +1,18 @@
 """Locked validation-manifest and coordinate helpers for SPair-71k."""
 import hashlib
 import json
+import os
+import re
+from urllib.parse import quote
 from pathlib import Path
 import numpy as np
+
+
+def portable_annotation_name(pair):
+    """Encode the colon in official IDs, which Windows treats as an ADS separator."""
+    if not re.fullmatch(r"[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+:[A-Za-z0-9_]+", pair):
+        raise ValueError(f"Invalid pair ID: {pair}")
+    return quote(pair, safe="-_") + ".json"
 
 
 def validation_ids(root, *, per_category=12, seed=20261224):
@@ -15,8 +25,7 @@ def validation_ids(root, *, per_category=12, seed=20261224):
         raise ValueError("per_category must be positive")
     groups = {}
     for pair in ids:
-        if ":" not in pair or "/" in pair or "\\" in pair or ".." in pair:
-            raise ValueError(f"Invalid pair ID: {pair}")
+        portable_annotation_name(pair)
         groups.setdefault(pair.rsplit(":", 1)[1], []).append(pair)
     def order(pair):
         return hashlib.sha256(f"{seed}:{pair}".encode()).hexdigest()
@@ -26,14 +35,17 @@ def validation_ids(root, *, per_category=12, seed=20261224):
 def pair_annotation(root, pair):
     """Resolve exact official validation JSON and category-qualified JPEG paths."""
     root = Path(root)
-    if "/" in pair or "\\" in pair or ".." in pair:
-        raise ValueError("Invalid pair identifier")
-    data = json.loads((root / "PairAnnotation/val" / (pair + ".json")).read_text())
+    portable = root / "PairAnnotation/val" / portable_annotation_name(pair)
+    annotation = portable if portable.is_file() or os.name == "nt" else root / "PairAnnotation/val" / (pair + ".json")
+    data = json.loads(annotation.read_text(encoding="utf-8"))
     stem, cat = pair.rsplit(":", 1)
     parts = stem.split("-")
     if len(parts) != 3 or data["category"] != cat:
         raise ValueError(f"Unrecognized pair or category mismatch: {pair}")
-    images = [root / "JPEGImages" / cat / (x + ".jpg") for x in parts[1:]]
+    names = [x + ".jpg" for x in parts[1:]]
+    if any(data.get(k, n) != n for k,n in zip(("src_imname", "trg_imname"), names)):
+        raise ValueError(f"Image filename mismatch: {pair}")
+    images = [root / "JPEGImages" / cat / n for n in names]
     q, t = np.asarray(data["src_kps"], float), np.asarray(data["trg_kps"], float)
     box = np.asarray(data["trg_bndbox"], float)
     if q.ndim != 2 or q.shape[1] != 2 or t.shape != q.shape or not len(q) or box.shape != (4,):
