@@ -16,6 +16,8 @@ The weighted graph solve fixes the zero-mean gauge **within each connected compo
 
 Inspired by [DVT (ECCV 2024)](https://github.com/Jiawei-Yang/Denoising-ViT), [BFD](https://arxiv.org/abs/2601.05328), [INSID3 (CVPR 2026 Oral)](https://github.com/visinf/INSID3) and [FeatSharp (ICML 2025)](https://github.com/NVlabs/FeatSharp). Independently implemented; no upstream code/weights or author's dataset distributed.
 
+![Overlap-calibration and frozen-embedding application workflow](docs/assets/workflow.svg)
+
 ## Evidence: actual independent aerial test
 
 On 10 official Massachusetts Buildings test images, low-overlap 4-tile layout; pre-frozen field trained with 3 other train scenes, no test data fitting, all 2304 target tokens eligible in coordinate-unknown overlap retrieval. See [locked protocol](docs/tile_confirmatory_protocol.md) and [full result](docs/tile_confirmatory_results_2026-12-25.md).
@@ -30,7 +32,7 @@ On 10 official Massachusetts Buildings test images, low-overlap 4-tile layout; p
 
 ![Independent aerial exact-overlap retrieval benchmark](docs/assets/tile_benchmark.svg)
 
-Eight of ten scenes improve over the strongest matched mean-field control; +4.59 percentage points scene-macro exact hit. Single-scene calibration variants all improved over equal-RMS mean controls on average, with different gain sizes. No unique segmentation speedup or broad cross-instance superiority claim. Zero-calibration transfer of the aerial field to ten native high-resolution DIV2K natural images also passed the separately frozen criterion: 51.50% exact vs matched BFD 49.30%, blank 44.34%, raw 15.64% ([protocol](docs/tile_cross_domain_protocol.md), [results](docs/tile_cross_domain_results_2026-12-25.md)). The preceding research ruled out several universal projection, confidence routing and geometric registration claims; negative experiments are intentionally retained.
+Eight of ten scenes improve over the strongest matched mean-field control; +4.59 percentage points scene-macro exact hit. Single-scene calibration variants all improved over equal-RMS mean controls on average, with different gain sizes. No unique segmentation speedup or broad cross-instance superiority claim. Zero-calibration transfer of the aerial field to ten native high-resolution DIV2K natural images also passed the separately frozen criterion: 51.50% exact vs matched BFD 49.30%, blank 44.34%, raw 15.64% ([protocol](docs/tile_cross_domain_protocol.md), [results](docs/tile_cross_domain_results_2026-12-25.md)). The preceding research ruled out several universal projection, confidence routing and geometric registration claims; negative experiments are intentionally retained. A [post-hoc diagnostic](docs/known_origin_and_translation_diagnostic_2026-12-25.md) confirmed that known-origin mosaic seam segmentation did not improve and reciprocal-NN translation recovery did not clearly beat the matched position-mean control. The supported scientific claim is fine-grained feature retrieval, not reliable blind registration.
 
 ## Install core
 
