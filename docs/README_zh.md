@@ -32,3 +32,5 @@ visual-debias --help
 6. 校正单切片用 `apply`，校正并聚合完整大图用 `stitch`。输出包含显式有效覆盖mask；不填补空缺。 `--strength` 从0至1，0为归一化原始特征，1为全校正。
 
 具体清单格式及Python API见[英文主页/API](../README.md)和[API说明](tile_api.md)。本项目自有源代码采用[Apache-2.0许可证](../LICENSE)。第三方模型、权重与数据仍遵守各自原有许可，不随项目发布。欢迎按[贡献指南](../CONTRIBUTING.md)提交可复现的问题和改进。不能在相同标定场景上把一致性改善当成独立验证。
+
+[固定源快照验收与安装复现](release_candidate_acceptance_2026-12-26.md) · v0.1.0 source candidate verified 2026-12-26.
