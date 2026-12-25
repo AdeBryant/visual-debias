@@ -40,6 +40,8 @@ A second [frozen complementary-DIV2K replication](docs/cross_backbone_replicatio
 
 A [multi-tile gallery development diagnostic](docs/cached_gallery_development_results_2026-12-25.md) failed the operational gate: with 16,128 candidates, graph Top1 46.27% vs matched mean 46.88%, and accepted-correct 9.46% vs 13.41%. Do not extrapolate paired-tile performance to reliable automatic multi-gallery retrieval. A [third frozen independent cohort](docs/calibration_resource_replication_results_2026-12-25.md) now confirms the specialized 9-crop calibration at 3-token overlap: **64.34% vs the 14-crop field 49.02%, matched 9-crop mean 40.92%, 10/10 image wins over 14-crop**. Actual separate encoder+fit timing 4.761→1.997 s (−58.05%) on the existing RTX4080 SUPER. But the same 9-crop field fails at 8-token overlap (23.61% vs blank 66.89%). The quality/resource claim applies only to the tested narrow-overlap recipe; no validated automatic choice across layouts, general matching or downstream segmentation.
 
+The [locked fourth cohort using actual DVT](docs/dvt_independent_results_2026-12-25.md) uses the same DINOv2-S/14 backbone and a published author denoiser. Narrow-overlap exact graph 28.06%, DVT 23.24%, blank 27.70%, same-energy mean 26.35%, standard fixed effects 28.15%. **The prespecified +2 pp mean-control threshold failed** (+1.71 pp); at wider overlap blank also wins. This is a mixed direct baseline result, not a general cross-family or DVT superiority claim.
+
 ## Install core
 
 Python 3.10+, NumPy; SciPy needed only to fit fields.
