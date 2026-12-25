@@ -64,7 +64,7 @@ connectivity only. It is not a proven quality or minimum-cost calibration.
 For 1500×1500 source imagery, the adapter pads to 94×94 tokens and excludes
 the last incomplete row/column; stride 384px then has four components, 368px
 has 529, 400px has one in the tested geometry. These are examples, not universal
-stride recommendations. Changing dimensions or masks can change connectivity.
+stride recommendations. The optional explicit `--native-crop HEIGHT WIDTH` (both patch-aligned, top-left native pixels, no resampling) changes the geometry in both plan and real extraction. Use `--native-crop 1488 1488 --tile 768 --stride 368` on suitable 1500px images to reproduce the B geometry. Optional `--valid-masks MASK1.npy MASK2.npy ...` must have exactly one boolean mask per input matching the final token canvas; it is intersected with geometric validity, never enables partial tokens. The [actual CLI workflow](native_crop_recipe_2026-12-25.md) uses dataset-specific masks, and reproduces the prior field RMS and connected support. No automatic selection. Changing dimensions or masks can change connectivity.
 Even one component is not proof of good conditioning or independent retrieval
 benefit. Do not replace the validated A∪B calibration solely on this basis.
 The preflight uses linear-in-grid union-find plus one overlap at a time;
