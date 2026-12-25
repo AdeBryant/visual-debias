@@ -34,6 +34,8 @@ On 10 official Massachusetts Buildings test images, low-overlap 4-tile layout; p
 
 Eight of ten scenes improve over the strongest matched mean-field control; +4.59 percentage points scene-macro exact hit. Single-scene calibration variants all improved over equal-RMS mean controls on average, with different gain sizes. No unique segmentation speedup or broad cross-instance superiority claim. Zero-calibration transfer of the aerial field to ten native high-resolution DIV2K natural images also passed the separately frozen criterion: 51.50% exact vs matched BFD 49.30%, blank 44.34%, raw 15.64% ([protocol](docs/tile_cross_domain_protocol.md), [results](docs/tile_cross_domain_results_2026-12-25.md)). The preceding research ruled out several universal projection, confidence routing and geometric registration claims; negative experiments are intentionally retained. A [post-hoc diagnostic](docs/known_origin_and_translation_diagnostic_2026-12-25.md) confirmed that known-origin mosaic seam segmentation did not improve and reciprocal-NN translation recovery did not clearly beat the matched position-mean control. The supported scientific claim is fine-grained feature retrieval, not reliable blind registration.
 
+A second [frozen complementary-DIV2K replication](docs/cross_backbone_replication_results_2026-12-25.md) confirmed the narrow 3-token-overlap primary result for DINOv3-S: **51.74% vs 49.06% matched mean (+2.68 pp), wins 8/10**; B/16 on the same new images gives 54.45% vs 53.13%. At 8-token overlap, however, blank projection outperforms graph for both sizes (S: 60.96% vs 55.70%; B: 66.17% vs 63.61%). This is a measured scope boundary, not a validated automatic selection rule.
+
 ## Install core
 
 Python 3.10+, NumPy; SciPy needed only to fit fields.
@@ -92,6 +94,10 @@ visual-debias stitch --manifest independent.json --field position-field.npz --ta
 ```
 
 Apply strength 0–1; 0 keeps normalized raw features, 1 is full subtraction. Fields are encoder/preprocessing/tile-grid specific. Calibration field archive stores metadata and connected-component statistics; no pickle. Audits reject calibration scene IDs by default; a caller is responsible for maintaining true scene-disjoint inputs. Stitching returns features and an explicit coverage mask, leaving invalid/uncovered cells zero; no fabricated data. See [API and integration notes](docs/tile_api.md). Row-striped stitching supports direct per-stripe consumption or sequential NPY output, without a full feature canvas or corrected scene copy. On a synthetic 312×312×768 aggregation-only CPU check, peak process RSS was 241.77 MiB vs 4,484.30 MiB dense, with small-scene dense/striped numerical parity and exact coverage. [Methods, limits and reproduction](docs/striped_mosaic_2026-12-25.md).
+
+## Check calibration geometry before encoding
+
+A sparse inference layout may be valid for applying an existing field but underdetermined for fitting one. Use `visual-debias plan-grid --manifest geometry.json --output plan.json --require-connected` before paying for encodings. The manifest needs only scene/canvas/tile origins and optional valid masks; no feature files, model weights or labels. Four corner tiles on an unmasked 48×48 grid with three-token overlaps produce 2,025 components, 1,764 isolated positions. See the [preflight recipe and exact counts](docs/tile_api.md#plan-calibration-geometry-before-encoding). The adapter also supports `--plan-only` from actual image dimensions. Connectivity is necessary, not a quality guarantee.
 
 ## Optional DINOv3 adapter
 
