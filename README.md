@@ -1,6 +1,6 @@
 # VisualDebias | 视觉基础模型空间去偏与切片一致性
 
-**Private release candidate / development version 0.1.0.** The current core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
+**Version 0.1.0 · Apache-2.0.** The current core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
 
 ## Why?
 
@@ -89,6 +89,6 @@ Repeat extraction with a distinct image and identical encoder/preprocessing, the
 
 [Research charter](docs/long_term_roadmap.md) · [Field derivation and controls](docs/additive_field_2026-12-25.md) · [Backbone scale](docs/backbone_scale_2026-12-25.md) · [Low-overlap validation](docs/tile_low_overlap_scarce_2026-12-25.md) · [Independent official test](docs/tile_confirmatory_results_2026-12-25.md) · [Engineering verification](docs/engineering_verification_2026-12-25.md)
 
-Do not claim universal debiasing or that correction removes all position. Position and context are entangled; the additive field may hurt semantic relationships, and small overlap restricts identifiable components. The user has not approved a public license/release yet. Use only lawful, appropriately licensed local weights and imagery.
+Do not claim universal debiasing or that correction removes all position. Position and context are entangled; the additive field may hurt semantic relationships, and small overlap restricts identifiable components. The original source of this project is licensed under [Apache-2.0](LICENSE). Third-party implementations, model checkpoints, images and labels retain their respective terms and are not included. Use only lawful, appropriately licensed local weights and imagery. Contributions are welcome; see [contribution guidelines](CONTRIBUTING.md).
 
 [研发验收与金种子候选项目评估（中文，技术/工程/开源准备度）](docs/研发验收与金种子候选项目评估.md)
