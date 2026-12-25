@@ -1,0 +1,158 @@
+{
+  "evidence": "real cached-tile engineering benchmark, not independent accuracy",
+  "platform": "Windows",
+  "memory_definition": "Windows peak working set",
+  "timing_scope": "manifest/field load, aggregation and equivalent uncompressed NPY write; excludes encoder, fit, subprocess start and parity check; no disk-cache control",
+  "stripe_rows": 16,
+  "records": [
+    {
+      "rep": 0,
+      "mode": "dense",
+      "seconds": 0.30364250000275206,
+      "peak_mib": 336.9609375,
+      "pre_peak_mib": 35.51953125,
+      "bytes": 53148361,
+      "canvas": [
+        93,
+        93
+      ],
+      "tile_shape": [
+        48,
+        48
+      ],
+      "source_tile_count": 4
+    },
+    {
+      "rep": 0,
+      "mode": "striped",
+      "seconds": 0.2497387999901548,
+      "peak_mib": 119.65625,
+      "pre_peak_mib": 35.3203125,
+      "bytes": 53148361,
+      "canvas": [
+        93,
+        93
+      ],
+      "tile_shape": [
+        48,
+        48
+      ],
+      "source_tile_count": 4
+    },
+    {
+      "rep": 1,
+      "mode": "striped",
+      "seconds": 0.25985299999592826,
+      "peak_mib": 119.8203125,
+      "pre_peak_mib": 35.53125,
+      "bytes": 53148361,
+      "canvas": [
+        93,
+        93
+      ],
+      "tile_shape": [
+        48,
+        48
+      ],
+      "source_tile_count": 4
+    },
+    {
+      "rep": 1,
+      "mode": "dense",
+      "seconds": 0.3080000000045402,
+      "peak_mib": 337.07421875,
+      "pre_peak_mib": 35.5390625,
+      "bytes": 53148361,
+      "canvas": [
+        93,
+        93
+      ],
+      "tile_shape": [
+        48,
+        48
+      ],
+      "source_tile_count": 4
+    },
+    {
+      "rep": 2,
+      "mode": "dense",
+      "seconds": 0.31627570001001004,
+      "peak_mib": 337.21484375,
+      "pre_peak_mib": 35.50390625,
+      "bytes": 53148361,
+      "canvas": [
+        93,
+        93
+      ],
+      "tile_shape": [
+        48,
+        48
+      ],
+      "source_tile_count": 4
+    },
+    {
+      "rep": 2,
+      "mode": "striped",
+      "seconds": 0.26404249999905005,
+      "peak_mib": 120.0859375,
+      "pre_peak_mib": 35.5625,
+      "bytes": 53148361,
+      "canvas": [
+        93,
+        93
+      ],
+      "tile_shape": [
+        48,
+        48
+      ],
+      "source_tile_count": 4
+    }
+  ],
+  "parity": [
+    {
+      "max_abs_difference": 0,
+      "covered": 8649,
+      "shape": [
+        93,
+        93,
+        768
+      ],
+      "dtype": "float64"
+    },
+    {
+      "max_abs_difference": 0,
+      "covered": 8649,
+      "shape": [
+        93,
+        93,
+        768
+      ],
+      "dtype": "float64"
+    },
+    {
+      "max_abs_difference": 0,
+      "covered": 8649,
+      "shape": [
+        93,
+        93,
+        768
+      ],
+      "dtype": "float64"
+    }
+  ],
+  "median": {
+    "dense": {
+      "seconds": 0.3080000000045402,
+      "peak_mib": 337.07421875,
+      "pre_peak_mib": 35.51953125,
+      "bytes": 53148361
+    },
+    "striped": {
+      "seconds": 0.25985299999592826,
+      "peak_mib": 119.8203125,
+      "pre_peak_mib": 35.53125,
+      "bytes": 53148361
+    }
+  },
+  "source_result_sha256": "7b921dbbc7f8dd95e513e6a0819016a99ab8b61af8c13bc73452007844f93b6f"
+}
