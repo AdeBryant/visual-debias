@@ -44,9 +44,12 @@ class RangeReader(io.RawIOBase):
         self.session.close();super().close()
 
 def main(args):
+    ids=tuple(getattr(args, "ids", None) or IDS)
+    if len(set(ids))!=len(ids) or any(len(i)!=4 or not i.isascii() or not i.isdigit() or not 801<=int(i)<=900 for i in ids):
+        raise ValueError("Use unique DIV2K validation IDs 0801..0900")
     out=Path(args.output);out.mkdir(exist_ok=True)
     with RangeReader() as f,zipfile.ZipFile(f) as z:
-        items=[(id,z.getinfo(f"DIV2K_valid_HR/{id}.png")) for id in IDS]
+        items=[(id,z.getinfo(f"DIV2K_valid_HR/{id}.png")) for id in ids]
     def fetch(item):
         id,info=item
         assert not info.is_dir() and 0<info.file_size<=20_000_000 and not (info.flag_bits&1)
@@ -73,4 +76,4 @@ def main(args):
         print(id,len(data),hashlib.sha256(data).hexdigest(),flush=True)
     with ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(fetch,items))
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--output",required=True);main(p.parse_args())
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--output",required=True);p.add_argument("--ids",nargs="+",help="Explicit unique validation member IDs; default retains original locked subset");main(p.parse_args())
