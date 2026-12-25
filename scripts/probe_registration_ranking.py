@@ -1,7 +1,6 @@
 """Frozen score-only candidate ordering. No ground truth or learned threshold."""
 import numpy as np
 from visual_debias.reliability import percentile_rank,separated_margin
-from scripts.probe_reliability import reverse_rank
 
 def ranked_proposals(maps,query,centers,gridxy):
     """Same grid candidates as uniform fit; sorting only, no proposal deletion."""
