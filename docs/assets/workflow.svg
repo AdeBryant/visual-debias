@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="410" viewBox="0 0 1160 410" role="img" aria-labelledby="title desc">
+<title id="title">VisualDebias calibration and application workflow</title><desc id="desc">Overlapping calibration tiles connect two local positions of the same physical patch. Solve a weighted position graph once, then subtract the learned position vector and normalize each new feature. Audit retrieval or aggregate output with an explicit coverage mask.</desc>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9z" fill="#52677b"/></marker><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#8ea3b6" stroke-width="0.8"/></pattern></defs>
+<rect width="1160" height="410" rx="18" fill="#f8fafc"/><g font-family="Arial,Helvetica,sans-serif">
+<text x="27" y="36" font-weight="bold" font-size="23" fill="#172b40">Learn the position field once; apply it to new tiles without another encoder pass</text>
+<rect x="22" y="55" width="510" height="331" rx="14" fill="#fff" stroke="#cad7e2"/>
+<rect x="550" y="55" width="588" height="331" rx="14" fill="#fff" stroke="#cad7e2"/>
+<text x="40" y="86" fill="#185e88" font-size="17" font-weight="bold">01 · CALIBRATE</text><text x="570" y="86" fill="#166c57" font-size="17" font-weight="bold">02 · APPLY &amp; AUDIT</text>
+<text x="40" y="112" fill="#52677b" font-size="14">Known overlapping placements, calibration scenes only</text>
+<rect x="42" y="135" width="192" height="144" fill="#dbeaf2"/><rect x="42" y="135" width="192" height="144" fill="url(#grid)"/>
+<rect x="42" y="135" width="144" height="144" fill="none" stroke="#1679ad" stroke-width="3"/>
+<rect x="90" y="135" width="144" height="144" fill="none" stroke="#c4772a" stroke-width="3" stroke-dasharray="7 4"/>
+<rect x="138" y="207" width="24" height="24" rx="3" fill="#f6bd62" stroke="#975314" stroke-width="1.5"/>
+<text x="42" y="298" fill="#1679ad" font-size="13">tile A: local p</text><text x="154" y="298" fill="#a95c18" font-size="13">tile B: local q</text>
+<text x="42" y="319" fill="#52677b" font-size="13">Same physical patch, different position</text>
+<path d="M168 218 C211 215,248 174,282 176" fill="none" stroke="#52677b" stroke-width="2" marker-end="url(#a)"/><text x="187" y="193" fill="#52677b" font-size="12">Δz</text>
+<g stroke="#a9b9c7" stroke-width="2"><path d="M307 158H377L447 158M307 210H377L447 210M307 262H377L447 262M307 158V262M377 158V262M447 158V262M307 158L377 210L447 262M307 262L377 210L447 158" fill="none"/></g>
+<g fill="#7eb4cf" stroke="#1a6c95" stroke-width="1.5"><circle cx="307" cy="158" r="8"/><circle cx="377" cy="158" r="8"/><circle cx="447" cy="158" r="8"/><circle cx="307" cy="210" r="8"/><circle cx="447" cy="210" r="8"/><circle cx="307" cy="262" r="8"/><circle cx="377" cy="262" r="8"/><circle cx="447" cy="262" r="8"/></g><circle cx="377" cy="210" r="10" fill="#f6bd62" stroke="#975314" stroke-width="2"/>
+<text x="276" y="297" fill="#172b40" font-size="14" font-weight="bold">Weighted position graph</text><text x="276" y="319" fill="#52677b" font-size="12">Fit b(q) − b(p) ≈ z(q) − z(p)</text><text x="276" y="339" fill="#52677b" font-size="12">Zero-mean per connected component</text>
+<text x="570" y="112" fill="#52677b" font-size="14">New scene · same encoder, preprocessing and tile grid</text>
+<rect x="575" y="137" width="156" height="130" rx="8" fill="#e7f0f7" stroke="#a7bccd"/><text x="653" y="159" text-anchor="middle" fill="#172b40" font-size="14" font-weight="bold">Frozen features</text><g stroke="#8ba4b8" stroke-width="1"><path d="M599 177H707V244H599zM626 177v67M653 177v67M680 177v67M599 199h108M599 221h108" fill="#d3e3ee"/></g><rect x="653" y="199" width="27" height="22" fill="#efb757"/>
+<path d="M733 202H762" stroke="#52677b" stroke-width="2" marker-end="url(#a)"/><rect x="768" y="137" width="152" height="130" rx="8" fill="#d9f0e5" stroke="#80b7a4"/>
+<text x="844" y="164" text-anchor="middle" fill="#155e4a" font-size="14" font-weight="bold">Correct position</text><text x="844" y="197" text-anchor="middle" fill="#172b40" font-size="15">z − strength · b(p)</text><text x="844" y="224" text-anchor="middle" fill="#172b40" font-size="15">L2 normalize</text><text x="844" y="247" text-anchor="middle" fill="#52677b" font-size="12">strength: 0–1</text>
+<path d="M921 202H950" stroke="#52677b" stroke-width="2" marker-end="url(#a)"/>
+<rect x="956" y="137" width="157" height="130" rx="8" fill="#f1f5f9" stroke="#a7bccd"/>
+<text x="1034" y="164" text-anchor="middle" fill="#172b40" font-size="14" font-weight="bold">Output embeddings</text><path d="M980 184l19 9 20 -6 20 -20 19 21 31 -10M980 216l19 -4 20 -14 20 12 19 9 31 -10" fill="none" stroke="#268973" stroke-width="2.5"/><text x="1034" y="250" text-anchor="middle" fill="#52677b" font-size="12">same shape &amp; masks</text>
+<rect x="575" y="285" width="257" height="77" rx="8" fill="#e9f5f0"/><text x="591" y="308" font-size="14" font-weight="bold" fill="#166c57">Audit retrieval</text><text x="591" y="328" font-size="13" fill="#344b5d">Exact patch &amp; within-one-token hits</text><text x="591" y="346" font-size="12" fill="#52677b">Compare raw and conservative controls</text>
+<rect x="846" y="285" width="267" height="77" rx="8" fill="#edf2f7"/><text x="861" y="308" font-size="14" font-weight="bold" fill="#344b5d">Optional striped mosaic</text><text x="861" y="328" font-size="13" fill="#344b5d">Known origins + explicit coverage</text><text x="861" y="346" font-size="12" fill="#52677b">Bounded working memory, no invented pixels</text>
+</g></svg>
