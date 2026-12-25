@@ -6,8 +6,6 @@ excludes incomplete patch rows/columns explicitly in the boolean valid mask.
 import argparse,hashlib,itertools,json,sys
 from pathlib import Path
 import numpy as np
-from PIL import Image
-import torch
 
 KNOWN={"small":"08c60483bc63c04f533611e34bf70b120eedb7240f469bc16e9e20bf344b941d",
        "base":"73cec8be7427c8655ceced13ce62f6e20a1fa90d1b4d4a550df17a1144081a7c"}
@@ -17,6 +15,8 @@ def origins(n,tile,stride):
     return sorted(set(range(0,n-tile+1,stride))|{n-tile})
 
 def main(args):
+    from PIL import Image
+    import torch
     out=Path(args.output)
     if args.tile%16 or args.stride%16 or args.tile<32 or args.stride<16 or args.stride>args.tile:
         raise ValueError("Use positive tile/stride multiples of 16, stride<=tile")
