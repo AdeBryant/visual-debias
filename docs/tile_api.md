@@ -2,6 +2,79 @@
 
 Coordinates are **patch index rows/columns**, not latitude, longitude or unregistered image offsets. Tile inputs must have the same encoder, checkpoint, preprocessing, tile shape and channels; grids must refer to the same known coordinate canvas per scene. To register two unaligned images use a separate geometric registration method first. Fields are not universally transferable across models or resolutions. For calibration with regular strides, connected components are identifiable only up to each component's vector constant; this implementation pins zero mean per component and reports sizes/residual. A staggered second layout or multiple origins may connect components; it requires calibration-only encoder time. No guarantees of arbitrary extrapolation or semantic preservation.
 
+## Plan calibration geometry before encoding
+
+A full field is not necessarily identifiable merely because there are overlaps.
+Run the geometry-only preflight before extracting calibration features:
+
+```python
+from itertools import product
+from visual_debias.calibration_geometry import GridScene, plan_grid
+
+# No feature arrays, encoder weights, or labels are needed.
+layouts = tuple(product((0, 23, 45), repeat=2))
+report = plan_grid((48, 48), [GridScene("calibration", (93, 93), layouts)])
+print(report["components"], report["isolated_positions"],
+      report["ready_for_calibration"])  # 1 0 True, unmasked example
+```
+
+A JSON manifest can omit all feature paths; it only requires the tile dimensions
+and scene IDs/canvas/origins (same manifest shape as the feature CLI). Optional
+`valid` paths point to a boolean canvas NPY and match calibration mask semantics:
+
+```json
+{"tile_shape":[48,48],"scenes":[
+  {"id":"plan","canvas_shape":[93,93],"tiles":[
+    {"origin":[0,0]},{"origin":[0,45]},{"origin":[45,0]},{"origin":[45,45]}
+  ]}
+]}
+```
+
+```bash
+visual-debias plan-grid --manifest geometry.json --output plan.json --require-connected
+# Existing feature manifest also works, without reading any feature arrays.
+# Or inspect actual image dimensions + adapter's padding/grid before model load:
+python -m scripts.extract_dino_tiles --images /path/to/calibration.tif --tile 768 --stride 400 --plan-only --output candidate_plan.json
+```
+
+`plan-grid` reports all local positions, connected components, isolated
+positions, min/max component sizes and valid overlap counts. With
+`--require-connected`, the report is written then exit status 2 returned if
+the global graph is disconnected or any calibration scene has zero valid
+overlaps. A disconnected field can still be intentionally fitted under the
+componentwise gauge using the existing API; the optional check does not change
+it. The image adapter's `--plan-only` reads dimensions and constructs the
+same valid mask as extraction; it requires only the optional Pillow dependency,
+not a checkpoint, source repository, or torch. Its JSON is a status report, not an
+embedding manifest. Check `ready_for_calibration` before normal extraction.
+
+Exact unmasked geometry, 48×48 local tokens and 93×93 canvas:
+
+| Layout (origins) | Crops | Components | Isolated positions | Largest component |
+|---|---:|---:|---:|---:|
+| D: {0,45}² | 4 | 2,025 | 1,764 | 4 |
+| A: {0,24,45}² | 9 | 9 | 0 | 256 |
+| B: {0,23,45}² | 9 | 1 | 0 | 2,304 |
+| A ∪ B | 14 | 1 | 0 | 2,304 |
+| (0,0),(0,1),(1,0) | 3 | 1 | 0 | 2,304 |
+
+D is valid for *applying* an independently calibrated field; it is not adequate
+for estimating one global field. The jittered three-crop recipe establishes
+connectivity only. It is not a proven quality or minimum-cost calibration.
+For 1500×1500 source imagery, the adapter pads to 94×94 tokens and excludes
+the last incomplete row/column; stride 384px then has four components, 368px
+has 529, 400px has one in the tested geometry. These are examples, not universal
+stride recommendations. Changing dimensions or masks can change connectivity.
+Even one component is not proof of good conditioning or independent retrieval
+benefit. Do not replace the validated A∪B calibration solely on this basis.
+The preflight uses linear-in-grid union-find plus one overlap at a time;
+measured solver component counts, valid pair counts and observations agree
+on masked regression fixtures.
+
+## Apply a calibrated field
+
+The following two-tile snippet demonstrates API shape, not a sufficient connected calibration layout.
+
 ```python
 from visual_debias.tile_api import FeatureScene, TileCalibrator, PositionField, audit_scene, apply_scene, mosaic_scene
 
