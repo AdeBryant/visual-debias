@@ -36,6 +36,8 @@ Eight of ten scenes improve over the strongest matched mean-field control; +4.59
 
 A second [frozen complementary-DIV2K replication](docs/cross_backbone_replication_results_2026-12-25.md) confirmed the narrow 3-token-overlap primary result for DINOv3-S: **51.74% vs 49.06% matched mean (+2.68 pp), wins 8/10**; B/16 on the same new images gives 54.45% vs 53.13%. At 8-token overlap, however, blank projection outperforms graph for both sizes (S: 60.96% vs 55.70%; B: 66.17% vs 63.61%). This is a measured scope boundary, not a validated automatic selection rule.
 
+A [multi-tile gallery development diagnostic](docs/cached_gallery_development_results_2026-12-25.md) failed the operational gate: with 16,128 candidates, graph Top1 46.27% vs matched mean 46.88%, and accepted-correct 9.46% vs 13.41%. Do not extrapolate paired-tile performance to reliable automatic multi-gallery retrieval. A [separate calibration-resource diagnostic](docs/calibration_budget_development_results_2026-12-25.md) found a connected 9-crop layout promising relative to 14-crop calibration on previously viewed scenes; it is not yet an independent or measured end-to-end cost result.
+
 ## Install core
 
 Python 3.10+, NumPy; SciPy needed only to fit fields.
