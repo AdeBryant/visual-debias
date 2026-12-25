@@ -28,6 +28,8 @@ On 10 official Massachusetts Buildings test images, low-overlap 4-tile layout; p
 | **Overlap field** | **65.68%** | **72.84%** | **38.87%** |
 | Spatially shuffled field | 1.16% | 2.77% | 38.48% |
 
+![Independent aerial exact-overlap retrieval benchmark](docs/assets/tile_benchmark.svg)
+
 Eight of ten scenes improve over the strongest matched mean-field control; +4.59 percentage points scene-macro exact hit. Single-scene calibration variants all improved over equal-RMS mean controls on average, with different gain sizes. No unique segmentation speedup or broad cross-instance superiority claim. Natural-image cross-domain validation is planned/underway per [protocol](docs/tile_cross_domain_protocol.md). The preceding research ruled out several universal projection, confidence routing and geometric registration claims; negative experiments are intentionally retained.
 
 ## Install core
