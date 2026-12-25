@@ -48,6 +48,19 @@ python -m visual_debias.cli --help
 
 [Frozen benchmark manifest and reproduction commands](docs/reproduce_tile_benchmark.md) include exact data hashes and per-scene aggregate outcomes. Existing reproducible synthetic demo `python -m visual_debias.demo` remains available. The new tile demo is synthetic, not a benchmark. Core API runs on CPU; an optional on-device PyTorch adapter retains the calibrated field on GPU and applies it without additional encoder passes. On the local RTX4080 SUPER with preloaded 48×48×768 tile, verified API median 0.68ms (not end-to-end latency). Optional experiments need PyTorch, Pillow, OpenCV, scikit-learn and requests; supply the official DINOv3 checkout and authorized weights separately. No automatic model downloads. An offline local wheel build/install check was successful. A separate unauthenticated public clone on Linux/Python 3.12 passed 40 tests (one optional PyTorch test skipped), the synthetic demo, and an Apache-2.0 SPDX wheel build. See [public installation verification](docs/public_install_2026-12-25.md).
 
+## Try the full CLI without model weights
+
+Generate two different synthetic scenes, fit on one, audit the other and write a mosaic. Run from the source checkout in a fresh working directory:
+
+```bash
+python -m scripts.create_demo_tiles --output demo_tiles
+visual-debias calibrate --manifest demo_tiles/calibration.json --output demo_tiles/field.npz
+visual-debias audit --manifest demo_tiles/independent.json --field demo_tiles/field.npz --retrieval-queries 8 --output demo_tiles/audit.json
+visual-debias stitch --manifest demo_tiles/independent.json --field demo_tiles/field.npz --taper --output demo_tiles/mosaic.npz
+```
+
+Verified on Windows: 380 directed synthetic queries, exact 56.32% → 100%; cosine drift 0.31373 → approximately zero. This constructed demonstration is designed to illustrate a known additive position effect, not a real-image result. The field, audit JSON, and mosaic are written locally, with exclusive output creation. Use a new directory for each run.
+
 ## Using precomputed tiles
 
 A manifest contains one encoder/preprocessing identity, one fixed tile shape **in patch-token units**, and aligned tile origins within each scene. Each feature `.npy` is H×W×C or (H·W)×C. The input arrays may be unnormalized. Optional boolean canvas valid mask marks real covered patches; masked tokens are ignored. Paths are inside manifest's directory and files are read with pickle disabled.
