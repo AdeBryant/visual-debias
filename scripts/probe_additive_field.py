@@ -23,6 +23,7 @@ def shift_image(rgb,dy,dx):
     return out
 
 def main(args):
+    C=384 if args.backbone=='small' else 768
     output=Path(args.output)
     if output.exists():raise FileExistsError(output)
     start=time.perf_counter();sanity()
@@ -41,11 +42,13 @@ def main(args):
     assert [c for c,_ in evaluation]==prior["splits"]["evaluation"]
     use_ids=[p for p in ids if p.rsplit(":",1)[1] in prior["splits"]["evaluation"]]
     assert len(use_ids)==108
-    weight=Path(args.weights);assert hashlib.sha256(weight.read_bytes()).hexdigest()==base["weight_sha256"]
+    weight=Path(args.weights);weight_sha=hashlib.sha256(weight.read_bytes()).hexdigest()
+    expected_weight=base["weight_sha256"] if args.backbone=="small" else "73cec8be7427c8655ceced13ce62f6e20a1fa90d1b4d4a550df17a1144081a7c"
+    assert weight_sha==expected_weight
     sys.path.insert(0,str(Path(args.dinov3_repo).resolve()))
-    from dinov3.hub.backbones import dinov3_vits16
+    from dinov3.hub.backbones import dinov3_vits16,dinov3_vitb16
     torch.manual_seed(SEED);torch.backends.cuda.matmul.allow_tf32=False
-    model=dinov3_vits16(pretrained=False)
+    model=(dinov3_vits16 if args.backbone=='small' else dinov3_vitb16)(pretrained=False)
     model.load_state_dict(torch.load(str(weight),map_location="cpu",weights_only=True),strict=True)
     model=model.eval().cuda()
     mean=torch.tensor([.485,.456,.406],device="cuda")[None,:,None,None];std=torch.tensor([.229,.224,.225],device="cuda")[None,:,None,None]
@@ -58,6 +61,7 @@ def main(args):
             im=im.convert("RGB");return im.size,np.asarray(im.resize((SIZE,SIZE),Image.Resampling.BICUBIC)).copy()
     n=GRID*GRID;shape=(GRID,GRID)
     blank_f=encode(np.zeros((SIZE,SIZE,3),np.uint8));blank=fit_blank_basis(blank_f,RANK).vectors
+    blank_ratio=fit_blank_basis(blank_f,int(round(C*.1))).vectors
     edges=[translation_edges(shape,dy,dx) for dy,dx in SHIFTS]
     observations=[np.zeros((len(a),C),float) for a,b in edges]
     native=np.zeros((n,C));aug=np.zeros_like(native);count=np.zeros(n)
@@ -77,9 +81,10 @@ def main(args):
             "graph":field,"graph_shuffle":shuffled,"matched_bfd_pos":match_field_rms(pos,field),
             "matched_bfd_aug":match_field_rms(aug_pos,field),"matched_blank_pos":match_field_rms(blank_pos,field)}
     assert np.allclose(field.mean(0),0.,atol=1e-10) and np.isclose(field_rms(shuffled),field_rms(field))
-    tags=("raw","blank_projection",*fields.keys())
+    tags=("raw","blank_projection","blank_projection_10pct",*fields.keys())
     def corrected(x):
         return {"raw":x,"blank_projection":unit_rows(x-(x@blank)@blank.T),
+                "blank_projection_10pct":unit_rows(x-(x@blank_ratio)@blank_ratio.T),
                 **{k:correct_field(x,v) for k,v in fields.items()}}
     # Same verified DEV annotation metadata for contextual evaluation.
     groups=json.loads(Path(args.groups).read_text())["groups"];p_root=Path(args.spair)
@@ -109,7 +114,8 @@ def main(args):
             sib=group_siblings(j,d["kps"],groups[cat]);siblings=[d["kps"][str(l)] for l in sib]
             rows.append({"pair":pair,"category":cat,"geo":bool(sib),"high":gap>=3,
                          "arms":{k:geometry_example(v[i],tc,t[i],siblings,.1*scale) for k,v in scores.items()}})
-    assert len(rows)==778 and sum(r["arms"]["raw"]["hit"] for r in rows)==422 and sum(r["arms"]["blank_projection"]["hit"] for r in rows)==399
+    assert len(rows)==778
+    if args.backbone=="small":assert sum(r["arms"]["raw"]["hit"] for r in rows)==422 and sum(r["arms"]["blank_projection"]["hit"] for r in rows)==399
     def summary(rows):
         out={}
         for k in tags:
@@ -150,7 +156,7 @@ def main(args):
     geom={k:{"n_cases":len(vs),"mean_error":float(np.mean([v["mean_error"] for v in vs])),
               "p90_excess_case_macro":float(np.mean([v["p90_excess"] for v in vs])),
               "hit16":float(np.mean([v["16"]["hit"] for v in vs]))} for k,vs in geo_stats.items()}
-    result={"evidence":"cross_view_additive_position_field_few_calibration_category_disjoint_dev","calibration_photos":len(cal),
+    result={"evidence":"cross_view_additive_position_field_few_calibration_category_disjoint_dev","backbone":args.backbone,"weight_sha256":weight_sha,"channels":C,"ratio_rank":int(round(C*.1)),"calibration_photos":len(cal),
             "calibration_shifts":SHIFTS,"evaluation_shifts":EVAL_SHIFTS,"fit_stats":fit_stats,
             "field_rms":{k:field_rms(v) for k,v in fields.items()},"semantic":sem,"shift":shifts,"geometry":geom,
             "elapsed_s":time.perf_counter()-start}
@@ -161,4 +167,5 @@ def main(args):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for flag in ("baseline","prior","spair","dinov3-repo","weights","archive","groups","output"):p.add_argument("--"+flag,required=True)
+    p.add_argument('--backbone',choices=['small','base'],default='small')
     main(p.parse_args())
