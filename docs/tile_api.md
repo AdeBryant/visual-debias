@@ -34,3 +34,15 @@ Functions:
 
 ## Known limitations
 The field fits appearance-plus-context differences approximately. Same pixels across crops can legitimately have different semantics due to visible context. Do not use exact overlap agreement as sole evidence of correctness; compare downstream quality. Image-domain transfer, partial/open grid extrapolation and single-image calibration scope must be measured; unsupported grid positions have no estimated offsets. No third-party model or data in code package.
+
+## Optional GPU-resident application
+
+Install `.[gpu]` with your appropriate PyTorch build (separately manage CUDA). The same fitted field can be applied directly to a tensor already on its device, including float16/BF16 input normalized in float32; output is float32. Guarded inference, model identity and explicit mask checks retained.
+
+```python
+from visual_debias.torch_adapter import TorchPositionField
+resident = TorchPositionField(field, device="cuda")
+corrected_tensor = resident.apply(tile_tensor, encoder_id=field.encoder_id, strength=1.0)
+```
+
+Local CUDA parity maximum absolute difference vs NumPy 8.68e-8 on real 48×48×768 DINOv3-B features. RTX4080 SUPER, 5 warmups +30 synchronized repeats: raw normalization median .068ms, field application median .676ms (P90 1.238ms), includes guards and preloaded arrays only; excludes transfer, disk, model. Field at float32 about 6.75 MiB. No claim of full system speedup.
