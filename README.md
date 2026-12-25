@@ -114,6 +114,8 @@ python -m scripts.extract_dino_tiles --images /path/to/calibration.tif --output 
 visual-debias calibrate --manifest calib_tiles/manifest.json --output position-field.npz
 ```
 
+For the measured narrow-overlap DINOv3-B B9 recipe, use the explicit `--native-crop 1488 1488 --tile 768 --stride 368` calibration input, optionally `--valid-masks` (one Boolean NPY mask per source), **not** padded 1500px imagery. [Full real CLI reproduction and validation](docs/native_crop_recipe_2026-12-25.md) confirms 27 crops on three training images, one connected component, and matching field RMS. Apply to a distinct image at tile 768px / stride 720px for the tested 3-token overlap. This is an explicit choice, not a universal recommendation.
+
 Repeat extraction with a distinct image and identical encoder/preprocessing, then use audit/stitch. For calibration, multiple differently placed overlapping tiles are needed; disconnected graph gauges constrain extrapolation.
 
 ## Reproducibility and boundaries
