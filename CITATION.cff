@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use VisualDebias, please cite the exact source commit and linked experimental protocol. The current package is a research release candidate, not a peer-reviewed paper."
+title: "VisualDebias: Overlap-Calibrated Position Fields for Frozen Visual Embeddings"
+authors:
+  - name: "VisualDebias contributors"
+type: software
+version: 0.1.0
+repository-code: "https://github.com/AdeBryant/visual-debias"
+license: Apache-2.0
+keywords:
+  - visual foundation models
+  - tiled features
+  - overlap calibration
+  - feature consistency
