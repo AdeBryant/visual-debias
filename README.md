@@ -129,3 +129,5 @@ The first [CPU CI run](https://github.com/AdeBryant/visual-debias/actions/runs/5
 Do not claim universal debiasing or that correction removes all position. Position and context are entangled; the additive field may hurt semantic relationships, and small overlap restricts identifiable components. The original source of this project is licensed under [Apache-2.0](LICENSE). Third-party implementations, model checkpoints, images and labels retain their respective terms and are not included. Use only lawful, appropriately licensed local weights and imagery. Contributions are welcome; see [contribution guidelines](CONTRIBUTING.md).
 
 [青年开源种子计划现阶段技术与工程证据（中文）](docs/seed_readiness_2026-12-25.md) · [历史验收快照](docs/研发验收与金种子候选项目评估.md)
+
+[Pinned candidate acceptance and source installation](docs/release_candidate_acceptance_2026-12-26.md) · v0.1.0 source candidate verified 2026-12-26.
