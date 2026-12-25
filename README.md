@@ -30,7 +30,7 @@ On 10 official Massachusetts Buildings test images, low-overlap 4-tile layout; p
 
 ![Independent aerial exact-overlap retrieval benchmark](docs/assets/tile_benchmark.svg)
 
-Eight of ten scenes improve over the strongest matched mean-field control; +4.59 percentage points scene-macro exact hit. Single-scene calibration variants all improved over equal-RMS mean controls on average, with different gain sizes. No unique segmentation speedup or broad cross-instance superiority claim. Natural-image cross-domain validation is planned/underway per [protocol](docs/tile_cross_domain_protocol.md). The preceding research ruled out several universal projection, confidence routing and geometric registration claims; negative experiments are intentionally retained.
+Eight of ten scenes improve over the strongest matched mean-field control; +4.59 percentage points scene-macro exact hit. Single-scene calibration variants all improved over equal-RMS mean controls on average, with different gain sizes. No unique segmentation speedup or broad cross-instance superiority claim. Zero-calibration transfer of the aerial field to ten native high-resolution DIV2K natural images also passed the separately frozen criterion: 51.50% exact vs matched BFD 49.30%, blank 44.34%, raw 15.64% ([protocol](docs/tile_cross_domain_protocol.md), [results](docs/tile_cross_domain_results_2026-12-25.md)). The preceding research ruled out several universal projection, confidence routing and geometric registration claims; negative experiments are intentionally retained.
 
 ## Install core
 
