@@ -1,6 +1,8 @@
 # VisualDebias | 视觉基础模型空间去偏与切片一致性
 
-**Version 0.1.0 · Apache-2.0.** The current core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
+[![CPU package verification](https://github.com/AdeBryant/visual-debias/actions/workflows/ci.yml/badge.svg)](https://github.com/AdeBryant/visual-debias/actions/workflows/ci.yml)
+
+**Version 0.1.0 research release candidate · Apache-2.0.** The current core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
 
 ## Why?
 
@@ -113,6 +115,10 @@ visual-debias calibrate --manifest calib_tiles/manifest.json --output position-f
 Repeat extraction with a distinct image and identical encoder/preprocessing, then use audit/stitch. For calibration, multiple differently placed overlapping tiles are needed; disconnected graph gauges constrain extrapolation.
 
 ## Reproducibility and boundaries
+
+[Changelog](CHANGELOG.md) · [Third-party resource provenance](THIRD_PARTY.md) · [Citation metadata](CITATION.cff)
+
+The first [CPU CI run](https://github.com/AdeBryant/visual-debias/actions/runs/51754123194) passed all four Windows/Ubuntu × Python 3.10/3.12 jobs, including source tests, no-weight demo, wheel build/license and installed CLI. The optional PyTorch test is skipped on core-only CI; local Windows PyTorch parity was verified separately. Standard public runners only, no model/data downloads, no artifact uploads, no credential secrets.
 
 [Research charter](docs/long_term_roadmap.md) · [Field derivation and controls](docs/additive_field_2026-12-25.md) · [Backbone scale](docs/backbone_scale_2026-12-25.md) · [Low-overlap validation](docs/tile_low_overlap_scarce_2026-12-25.md) · [Independent official test](docs/tile_confirmatory_results_2026-12-25.md) · [Engineering verification](docs/engineering_verification_2026-12-25.md)
 
