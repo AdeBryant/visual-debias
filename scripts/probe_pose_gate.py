@@ -183,6 +183,13 @@ def main(args):
         sc=grid_centers(ss,(GRID,GRID));tc=grid_centers(ts,(GRID,GRID));idx=nearest_grid_ids(q,sc)
         raw=x[idx]@z.T
         maps={"raw":raw}
+        # Same coordinate identity in the mirrored image; no semantic keypoint permutation.
+        reflected=q.copy();reflected[:,0]=ss[0]-1-reflected[:,0]
+        hf_idx=nearest_grid_ids(reflected,sc)
+        reflected=q.copy();reflected[:,1]=ss[1]-1-reflected[:,1]
+        vf_idx=nearest_grid_ids(reflected,sc)
+        maps["horizontal_direct"]=flip_cache(str(paths[0]),1)[hf_idx]@z.T
+        maps["vertical_direct"]=flip_cache(str(paths[0]),0)[vf_idx]@z.T
         for tag,(u,s) in arms.items():
             if tag.startswith("contrast") and cat not in prior["splits"]["evaluation"]:continue
             xx=x[idx]@u;zz=z@u;alpha=2*s-s*s
@@ -208,6 +215,9 @@ def main(args):
         a=r["arms"];p=r["pair"];g=pair_records[p]
         for tag in ("horizontal","vertical","horizontal_specific","negative_corr"):
             a[tag+"_blank_gate"]=a["blank_full"] if g[tag] else a["raw"]
+        for which in ("horizontal","vertical","horizontal_specific"):
+            alt="vertical_direct" if which=="vertical" else "horizontal_direct"
+            a[which+"_direct_gate"]=a[alt] if g[which] else a["raw"]
         for arm in ("blank_partial","random20","random69"):
             a["horizontal_"+arm+"_gate"]=a[arm] if g["horizontal"] else a["raw"]
         a["random_pair_blank_gate"]=a["blank_full"] if random_gate[p] else a["raw"]
@@ -232,7 +242,7 @@ def main(args):
     for gap in range(5):
         subsets[f"geo_pose{gap}"]=[r for r in rows if r["geo"] and r["pose_gap"]==gap]
         subsets[f"non_geo_pose{gap}"]=[r for r in rows if not r["geo"] and r["pose_gap"]==gap]
-    tags=("raw",*arms.keys(),"horizontal_blank_gate","vertical_blank_gate","horizontal_specific_blank_gate","negative_corr_blank_gate","horizontal_blank_partial_gate","horizontal_random20_gate","horizontal_random69_gate","random_pair_blank_gate","gt_pose_descriptive_only")
+    tags=("raw",*arms.keys(),"horizontal_blank_gate","vertical_blank_gate","horizontal_specific_blank_gate","negative_corr_blank_gate","horizontal_blank_partial_gate","horizontal_random20_gate","horizontal_random69_gate","random_pair_blank_gate","gt_pose_descriptive_only","horizontal_direct","vertical_direct","horizontal_direct_gate","vertical_direct_gate","horizontal_specific_direct_gate")
     # Sensitivity: remove a category or all rows involving one photo in either role.
     h=np.array([r["arms"]["raw"]["hit"] for r in rows],bool)
     cats=np.array([r["category"] for r in rows]);ps=np.array([r["pair"] for r in rows]);ph1=np.array([pair_records[p]["src"] for p in ps]);ph2=np.array([pair_records[p]["dst"] for p in ps])
@@ -243,6 +253,10 @@ def main(args):
         photodel=[float(delta[(ph1!=p)&(ph2!=p)].mean()) for p in np.unique(np.r_[ph1,ph2])]
         sens[tag]={"category_delete_range":[min(catdel),max(catdel)],"photo_delete_range":[min(photodel),max(photodel)],"net":int(delta.sum())}
     gate_metrics={}
+    reciprocal_support={}
+    for k in ("horizontal","vertical","horizontal_specific"):
+        vals=[v for v in pair_records.values() if v[k]]
+        reciprocal_support[k]={"n":len(vals),**{a:float(np.mean([v[a]["count"] for v in vals])) for a in ("native","horizontal_flip","vertical_flip")}}
     pvals=list(pair_records.values());high=np.array([v["pose_gap_eval_only"]>=3 for v in pvals],bool)
     for k in ("horizontal","vertical","horizontal_specific","negative_corr"):
         switch=np.array([v[k] for v in pvals],bool)
@@ -253,7 +267,7 @@ def main(args):
     result={"evidence":"frozen_unlabeled_pose_gate_development_only","archive_sha256":"d145eebe4d7d02ff0b9e2746dd3d72cfcb872df0dcfd6f3227576eb594408809",
             "group_sha256":hashlib.sha256(Path(args.groups).read_bytes()).hexdigest(),
             "summary":{k:{tag:aggregate(v,tag) for tag in tags if not tag.startswith("contrast") or k.startswith("eval_")} for k,v in subsets.items()},
-            "gate_metrics":gate_metrics,"sensitivity":sens,"elapsed_s":time.perf_counter()-start}
+            "gate_metrics":gate_metrics,"reciprocal_support":reciprocal_support,"sensitivity":sens,"elapsed_s":time.perf_counter()-start}
     with output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2)
     for k,v in result["summary"].items():print(k,[(tag,a["n"],a.get("correct"),a.get("pair_macro"),a.get("sibling_only"),a.get("oracle_n"),a.get("oracle_correct")) for tag,a in v.items()])
     print("gate_metrics",gate_metrics);print("sensitivity",sens);print("seconds",result["elapsed_s"])
