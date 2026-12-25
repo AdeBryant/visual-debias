@@ -46,3 +46,7 @@ Both public checkpoint digests and pinned author MIT source verified, strict pre
 ### 20:30 update: independent same-backbone DVT comparison
 
 [Locked DINOv2-S results](docs/dvt_independent_results_2026-12-25.md): 10 new DIV2K images, 4,440 narrow directed queries, all hashes checked. Graph 28.06% exact vs DVT 23.24%, blank 27.70%, energy-matched mean 26.35%, and standard fixed effects 28.15%. **Primary gate failed** (+1.71 pp vs matched mean, below required +2 pp); wide-overlap graph46.56% vs blank47.91%. No tuning on this test or general DVT superiority. The tested narrow DINOv3 resource recipe remains supported independently; concentrate on reproducible user-chosen recipe and diagnostic/resource engineering, not chasing retrieval scores on seen cohorts.
+
+### Native crop recipe and real CLI verification
+
+[Explicit 9-crop workflow](docs/native_crop_recipe_2026-12-25.md) now works through adapter preflight, actual DINOv3-B feature extraction, calibrate, audit and memory-bounded stitch. Three real training images, 27 crops, 108 overlaps and 62,231 matched observations; RMS 0.5312393256 (difference 2.35e−10 from earlier script), 56/56 Windows local tests. Old development scene smoke test only; no further independent data accessed. M1/M4 practical reproducibility improved. Next finish release acceptance and evidence pack: check CI, clarify actual capability vs application claims, investigate verifiable source release/tag and registration fit; no fabricated community/ecosystem evidence.
