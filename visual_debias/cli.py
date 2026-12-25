@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 from .tile_api import FeatureScene,PositionField,TileCalibrator,apply_scene,audit_scene,mosaic_scene
 from .striped_mosaic import write_striped_mosaic
+from .calibration_geometry import GridScene,plan_grid
 
 def _read_npy(root,rel):
     p=(root/rel).resolve()
@@ -28,6 +29,16 @@ def read_manifest(path):
             yield FeatureScene(s["id"],tuple(s["canvas_shape"]),shape,tiles,valid)
     return encoder,shape,scenes()
 
+def plan_manifest(path):
+    """Unlike read_manifest, does not load or require feature files."""
+    p=Path(path).resolve();root=p.parent;data=json.loads(p.read_text(encoding="utf-8"))
+    def scenes():
+        for s in data["scenes"]:
+            valid=None if "valid" not in s else _read_npy(root,s["valid"])
+            yield GridScene(s["id"],tuple(s["canvas_shape"]),
+                            tuple(tuple(t["origin"]) for t in s["tiles"]),valid)
+    return plan_grid(data["tile_shape"],scenes())
+
 def _write_json(path,v):
     with Path(path).open("x",encoding="utf-8") as f:json.dump(v,f,indent=2,allow_nan=False)
 
@@ -42,9 +53,14 @@ def main(argv=None):
         if cmd=="stitch":
             q.add_argument("--taper",action="store_true")
             q.add_argument("--stripe-rows",type=int,help="Bounded row-wise stitching; output is a new directory of NPY arrays")
+    q=sp.add_parser("plan-grid",help="Preflight calibration geometry without feature arrays");q.add_argument("--manifest",required=True);q.add_argument("--output",required=True);q.add_argument("--require-connected",action="store_true",help="Write report then exit nonzero unless global graph is connected and every calibration scene has valid overlap")
     q=sp.add_parser("apply");q.add_argument("--field",required=True);q.add_argument("--features",required=True)
     q.add_argument("--encoder-id",required=True);q.add_argument("--strength",type=float,default=1.);q.add_argument("--output",required=True)
     args=p.parse_args(argv)
+    if args.command=="plan-grid":
+        result=plan_manifest(args.manifest);_write_json(args.output,result)
+        if args.require_connected and not result["ready_for_calibration"]:p.exit(2,"Underdetermined calibration geometry; see plan-grid report.\n")
+        return
     if args.command=="apply":
         f=PositionField.load(args.field);x=np.load(args.features,allow_pickle=False)
         y=f.apply(x,encoder_id=args.encoder_id,strength=args.strength)
