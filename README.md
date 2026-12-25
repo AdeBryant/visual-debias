@@ -37,12 +37,14 @@ Eight of ten scenes improve over the strongest matched mean-field control; +4.59
 Python 3.10+, NumPy; SciPy needed only to fit fields.
 
 ```bash
+git clone https://github.com/AdeBryant/visual-debias.git
+cd visual-debias
 python -m pip install -e ".[tiles]"
 python -m visual_debias.tile_demo
 python -m visual_debias.cli --help
 ```
 
-[Frozen benchmark manifest and reproduction commands](docs/reproduce_tile_benchmark.md) include exact data hashes and per-scene aggregate outcomes. Existing reproducible synthetic demo `python -m visual_debias.demo` remains available. The new tile demo is synthetic, not a benchmark. Core API runs on CPU; an optional on-device PyTorch adapter retains the calibrated field on GPU and applies it without additional encoder passes. On the local RTX4080 SUPER with preloaded 48×48×768 tile, verified API median 0.68ms (not end-to-end latency). Optional experiments need PyTorch, Pillow, OpenCV, scikit-learn and requests; supply the official DINOv3 checkout and authorized weights separately. No automatic model downloads. An offline local wheel build/install check was successful.
+[Frozen benchmark manifest and reproduction commands](docs/reproduce_tile_benchmark.md) include exact data hashes and per-scene aggregate outcomes. Existing reproducible synthetic demo `python -m visual_debias.demo` remains available. The new tile demo is synthetic, not a benchmark. Core API runs on CPU; an optional on-device PyTorch adapter retains the calibrated field on GPU and applies it without additional encoder passes. On the local RTX4080 SUPER with preloaded 48×48×768 tile, verified API median 0.68ms (not end-to-end latency). Optional experiments need PyTorch, Pillow, OpenCV, scikit-learn and requests; supply the official DINOv3 checkout and authorized weights separately. No automatic model downloads. An offline local wheel build/install check was successful. A separate unauthenticated public clone on Linux/Python 3.12 passed 40 tests (one optional PyTorch test skipped), the synthetic demo, and an Apache-2.0 SPDX wheel build. See [public installation verification](docs/public_install_2026-12-25.md).
 
 ## Using precomputed tiles
 
