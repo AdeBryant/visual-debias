@@ -6,10 +6,27 @@ build-backend = "setuptools.build_meta"
 name = "visual-debias"
 version = "0.1.0"
 description = "Controlled overlap-calibrated position fields for frozen tiled visual features"
+readme = "README.md"
+keywords = ["vision-foundation-models", "tiled-features", "position-calibration", "feature-retrieval"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = ["numpy>=1.24"]
+
+[project.urls]
+Repository = "https://github.com/AdeBryant/visual-debias"
+Documentation = "https://github.com/AdeBryant/visual-debias/blob/main/docs/tile_api.md"
+Issues = "https://github.com/AdeBryant/visual-debias/issues"
+Changelog = "https://github.com/AdeBryant/visual-debias/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 include = ["visual_debias*"]
