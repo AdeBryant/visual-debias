@@ -72,9 +72,11 @@ visual-debias calibrate --manifest calibration.json --output position-field.npz
 visual-debias audit --manifest independent.json --field position-field.npz --retrieval-queries 32 --output audit.json
 visual-debias apply --field position-field.npz --encoder-id my-encoder:checkpoint-sha:preprocessing --features tile_0.npy --strength 0.5 --output corrected.npy
 visual-debias stitch --manifest independent.json --field position-field.npz --taper --output mosaic.npz
+# Large canvases: bounded working memory, sequential NPY output directory
+visual-debias stitch --manifest independent.json --field position-field.npz --taper --stripe-rows 16 --output mosaic_dir
 ```
 
-Apply strength 0–1; 0 keeps normalized raw features, 1 is full subtraction. Fields are encoder/preprocessing/tile-grid specific. Calibration field archive stores metadata and connected-component statistics; no pickle. Audits reject calibration scene IDs by default; a caller is responsible for maintaining true scene-disjoint inputs. Stitching returns features and an explicit coverage mask, leaving invalid/uncovered cells zero; no fabricated data. See [API and integration notes](docs/tile_api.md).
+Apply strength 0–1; 0 keeps normalized raw features, 1 is full subtraction. Fields are encoder/preprocessing/tile-grid specific. Calibration field archive stores metadata and connected-component statistics; no pickle. Audits reject calibration scene IDs by default; a caller is responsible for maintaining true scene-disjoint inputs. Stitching returns features and an explicit coverage mask, leaving invalid/uncovered cells zero; no fabricated data. See [API and integration notes](docs/tile_api.md). Row-striped stitching supports direct per-stripe consumption or sequential NPY output, without a full feature canvas or corrected scene copy. On a synthetic 312×312×768 aggregation-only CPU check, peak process RSS was 241.77 MiB vs 4,484.30 MiB dense, with small-scene dense/striped numerical parity and exact coverage. [Methods, limits and reproduction](docs/striped_mosaic_2026-12-25.md).
 
 ## Optional DINOv3 adapter
 

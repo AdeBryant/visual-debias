@@ -3,6 +3,7 @@ import argparse,json
 from pathlib import Path
 import numpy as np
 from .tile_api import FeatureScene,PositionField,TileCalibrator,apply_scene,audit_scene,mosaic_scene
+from .striped_mosaic import write_striped_mosaic
 
 def _read_npy(root,rel):
     p=(root/rel).resolve()
@@ -38,7 +39,9 @@ def main(argv=None):
             q.add_argument("--field",required=True);q.add_argument("--strength",type=float,default=1.)
         if cmd=="audit":
             q.add_argument("--allow-calibration-scene",action="store_true");q.add_argument("--retrieval-queries",type=int,default=0,help="Max deterministic queries per directed overlap, 0 disables retrieval")
-        if cmd=="stitch":q.add_argument("--taper",action="store_true")
+        if cmd=="stitch":
+            q.add_argument("--taper",action="store_true")
+            q.add_argument("--stripe-rows",type=int,help="Bounded row-wise stitching; output is a new directory of NPY arrays")
     q=sp.add_parser("apply");q.add_argument("--field",required=True);q.add_argument("--features",required=True)
     q.add_argument("--encoder-id",required=True);q.add_argument("--strength",type=float,default=1.);q.add_argument("--output",required=True)
     args=p.parse_args(argv)
@@ -60,7 +63,10 @@ def main(argv=None):
         else:
             scene=next(scenes)
             if next(scenes,None) is not None:raise ValueError("Stitch takes exactly one scene")
-            x,valid=mosaic_scene(apply_scene(scene,f,encoder_id=encoder,strength=args.strength),taper=args.taper)
-            with Path(args.output).open("xb") as g:np.savez_compressed(g,features=x,valid=valid)
+            if args.stripe_rows is not None:
+                write_striped_mosaic(scene,args.output,field=f,encoder_id=encoder,strength=args.strength,taper=args.taper,stripe_rows=args.stripe_rows)
+            else:
+                x,valid=mosaic_scene(apply_scene(scene,f,encoder_id=encoder,strength=args.strength),taper=args.taper)
+                with Path(args.output).open("xb") as g:np.savez_compressed(g,features=x,valid=valid)
 
 if __name__=="__main__":main()
