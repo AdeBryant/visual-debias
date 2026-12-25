@@ -10,6 +10,7 @@ import torch
 from visual_debias.projection import fit_blank_basis,unit_rows
 from visual_debias.additive_field import field_rms,match_field_rms,correct_field
 from visual_debias.tile_consistency import overlap_indices,fit_weighted_tile_field
+from visual_debias.tile_api import FeatureScene,TileCalibrator
 from scripts.probe_tile_consistency import TRAIN,G,T,P,SIZE,C,CAL,SEED
 from scripts.download_div2k_subset import IDS
 
@@ -34,6 +35,8 @@ def main(args):
     # Exact previously frozen three-scene field calibration. RGB only.
     stats=json.loads(Path(args.aerial_prior).read_text())
     accum={};native=np.zeros((T*T,C));native_count=np.zeros(T*T)
+    encoder_id="dinov3:base:73cec8be7427c8655ceced13ce62f6e20a1fa90d1b4d4a550df17a1144081a7c:6876159a11b4df116f30f667f8c9888617df0751:RGB-imagenet:patch16:tile768"
+    cal_api=TileCalibrator(encoder_id,(T,T))
     for id in TRAIN:
         p=Path(args.aerial)/f"train_sat_{id}.tiff"
         assert hashlib.sha256(p.read_bytes()).hexdigest()==stats["hashes"][p.name]
@@ -42,6 +45,7 @@ def main(args):
             rgb=np.asarray(im)[:SIZE,:SIZE].copy()
         white=(rgb==255).all(2).reshape(G,P,G,P).mean((1,3));valid=(white<.99).ravel()
         tiles={(y,x):encode(rgb[y*P:(y+T)*P,x*P:(x+T)*P]) for y,x in CAL}
+        cal_api.add(FeatureScene(id,(G,G),(T,T),tiles,valid.reshape(G,G)))
         for (y,x),v in tiles.items():
             ok=valid.reshape(G,G)[y:y+T,x:x+T].ravel();native[ok]+=v[ok];native_count[ok]+=1
         for oa,ob in combinations(CAL,2):
@@ -57,9 +61,17 @@ def main(args):
     field,fit=fit_weighted_tile_field(T*T,np.concatenate(a),np.concatenate(b),np.concatenate(d),np.concatenate(weights))
     assert np.isclose(field_rms(field),stats["field_rms"]["graph"],atol=1e-10)
     assert np.isclose(fit["relative_residual"],stats["fit"]["relative_residual"],atol=1e-10)
+    api_field=cal_api.fit()
+    api_max_delta=float(np.max(np.abs(api_field.vectors-field)))
+    assert api_max_delta<1e-6
+    if args.field_output:api_field.save(args.field_output)
+    print("api equivalence max delta",api_max_delta,flush=True)
     assert np.all(native_count>0)
     pos=native/native_count[:,None];pos-=pos.mean(0)
     fields={"bfd":pos,"matched_bfd":match_field_rms(pos,field),"graph":field,"shuffle":field[np.random.default_rng(SEED).permutation(T*T)]}
+    if args.calibrate_only:
+        with out.open("x",encoding="utf-8") as f:json.dump({"fit":fit,"field_rms":field_rms(field),"api_equivalence_max_delta":api_max_delta,"elapsed_s":time.perf_counter()-start},f,indent=2)
+        return
     tags=("raw","blank",*fields)
     def variants(x):
         return {"raw":x,"blank":unit_rows(x-(x@blank)@blank.T).astype(np.float32),
@@ -101,7 +113,7 @@ def main(args):
     metrics=("exact","near1","overlap_drift","wrong_drift")
     by_image={id:{k:{m:float(np.mean([v[k][m] for v in r["orientations"].values()])) for m in metrics} for k in tags} for id,r in cases.items()}
     summary={k:{m:float(np.mean([v[k][m] for v in by_image.values()])) for m in metrics} for k in tags}
-    result={"evidence":"zero_target_calibration_aerial_to_native_div2k_crop_transfer","calibration_fit":fit,"aerial_field_rms":field_rms(field),
+    result={"evidence":"zero_target_calibration_aerial_to_native_div2k_crop_transfer","calibration_fit":fit,"aerial_field_rms":field_rms(field),"api_equivalence_max_delta":api_max_delta,
             "ids":IDS,"hashes":hashes,"skipped":skipped,"cases":cases,"image_macro":by_image,"summary":summary,
             "elapsed_s":time.perf_counter()-start}
     with out.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2)
@@ -109,4 +121,6 @@ def main(args):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for flag in ("aerial","aerial-prior","natural","weights","dinov3-repo","output"):p.add_argument("--"+flag,required=True)
+    p.add_argument('--field-output',help='Optional local calibrated field archive (exclusive creation)')
+    p.add_argument('--calibrate-only',action='store_true',help='Verify calibration implementation without opening natural images')
     main(p.parse_args())

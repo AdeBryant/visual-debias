@@ -7,23 +7,25 @@ from .tile_api import FeatureScene,PositionField,TileCalibrator,apply_scene,audi
 def _read_npy(root,rel):
     p=(root/rel).resolve()
     if not p.is_relative_to(root) or p.suffix.lower()!=".npy":raise ValueError("Array file must be a .npy inside manifest directory")
-    return np.load(p,allow_pickle=False)
+    return np.load(p,allow_pickle=False,mmap_mode="r")
 
 def read_manifest(path):
     p=Path(path).resolve();root=p.parent;data=json.loads(p.read_text(encoding="utf-8"))
-    encoder=data["encoder_id"];shape=tuple(data["tile_shape"]);scenes=[]
-    ids=set()
-    for s in data["scenes"]:
-        if s["id"] in ids:raise ValueError("Duplicate scene ID")
-        ids.add(s["id"]);tiles={}
-        for a in s["tiles"]:
-            origin=tuple(a["origin"])
-            if origin in tiles:raise ValueError("Duplicate tile")
-            tiles[origin]=_read_npy(root,a["features"])
-        valid=None if "valid" not in s else _read_npy(root,s["valid"])
-        scenes.append(FeatureScene(s["id"],tuple(s["canvas_shape"]),shape,tiles,valid))
-    if not scenes:raise ValueError("No scenes")
-    return encoder,shape,scenes
+    encoder=data["encoder_id"];shape=tuple(data["tile_shape"]);records=data["scenes"]
+    if not records:raise ValueError("No scenes")
+    ids=[s["id"] for s in records]
+    if len(set(ids))!=len(ids):raise ValueError("Duplicate scene ID")
+    def scenes():
+        # Load at most one declared scene at a time.
+        for s in records:
+            tiles={}
+            for a in s["tiles"]:
+                origin=tuple(a["origin"])
+                if origin in tiles:raise ValueError("Duplicate tile")
+                tiles[origin]=_read_npy(root,a["features"])
+            valid=None if "valid" not in s else _read_npy(root,s["valid"])
+            yield FeatureScene(s["id"],tuple(s["canvas_shape"]),shape,tiles,valid)
+    return encoder,shape,scenes()
 
 def _write_json(path,v):
     with Path(path).open("x",encoding="utf-8") as f:json.dump(v,f,indent=2,allow_nan=False)
@@ -56,8 +58,9 @@ def main(argv=None):
             _write_json(args.output,[audit_scene(s,f,encoder_id=encoder,strength=args.strength,
                                                  allow_calibration_scene=args.allow_calibration_scene,retrieval_queries=args.retrieval_queries) for s in scenes])
         else:
-            if len(scenes)!=1:raise ValueError("Stitch takes exactly one scene")
-            x,valid=mosaic_scene(apply_scene(scenes[0],f,encoder_id=encoder,strength=args.strength),taper=args.taper)
+            scene=next(scenes)
+            if next(scenes,None) is not None:raise ValueError("Stitch takes exactly one scene")
+            x,valid=mosaic_scene(apply_scene(scene,f,encoder_id=encoder,strength=args.strength),taper=args.taper)
             with Path(args.output).open("xb") as g:np.savez_compressed(g,features=x,valid=valid)
 
 if __name__=="__main__":main()

@@ -42,7 +42,7 @@ python -m visual_debias.tile_demo
 python -m visual_debias.cli --help
 ```
 
-Existing reproducible synthetic demo `python -m visual_debias.demo` remains available. The new tile demo is synthetic, not a benchmark. Core API runs on CPU. Optional experiments need PyTorch, Pillow, OpenCV, scikit-learn and requests; supply the official DINOv3 checkout and authorized weights separately. No automatic model downloads. An offline local wheel build/install check was successful.
+[Frozen benchmark manifest and reproduction commands](docs/reproduce_tile_benchmark.md) include exact data hashes and per-scene aggregate outcomes. Existing reproducible synthetic demo `python -m visual_debias.demo` remains available. The new tile demo is synthetic, not a benchmark. Core API runs on CPU. Optional experiments need PyTorch, Pillow, OpenCV, scikit-learn and requests; supply the official DINOv3 checkout and authorized weights separately. No automatic model downloads. An offline local wheel build/install check was successful.
 
 ## Using precomputed tiles
 
