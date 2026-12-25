@@ -14,6 +14,8 @@
 
 **真实使用流程**：[原生裁剪与掩膜完整CLI复现](native_crop_recipe_2026-12-25.md) 已在Windows GPU实际验证，显式指定 `--native-crop 1488 1488 --tile 768 --stride 368` 得到9裁块原点，同实验字段RMS差约2.35e−10；可选 `--valid-masks` 明确排除无效token，预检与提取完全共享几何。只推荐在已实测限制内使用，不是自动选参。
 
+另在真实缓存的四张DINOv3特征切片上，用三轮独立进程比较相同格式的NPY写出，峰值内存337.07→119.82MiB（−64.45%），全部特征与覆盖掩膜完全相同。此计时不包括编码/标定，详见[实测报告](real_mosaic_resource_2026-12-25.md)。[金种子技术与工程证据、缺口](seed_readiness_2026-12-25.md)。
+
 ## CPU核心演示
 ```bash
 python -m pip install -e ".[tiles]"
