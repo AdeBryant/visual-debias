@@ -19,3 +19,8 @@
 See [ROADMAP](ROADMAP.md) for laboratory and release-readiness gates. Version
 0.1.0 is the package metadata version; a GitHub release/tag or package-index
 publication is not implied.
+
+### 2026-12-25 candidate updates
+- Added explicit native-pixel top-left crop and optional Boolean token-canvas mask to DINOv3 adapter, shared preflight/extraction geometry, metadata and regression tests. Verified real 27-crop field and end-to-end local CLI smoke test.
+- Added frozen independent actual author DVT comparison (primary threshold missed; all planned arms retained) and real cached-tile same-format NPY resource benchmark with exact parity.
+- Updated seed-project evidence and cross-platform CI. Source remains a research release candidate; no tagged release or package-index publication claimed.
