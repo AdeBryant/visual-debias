@@ -1,0 +1,24 @@
+name: Research reproduction
+description: Share a protocol-aligned aggregate benchmark or discrepancy.
+title: "[repro] "
+body:
+  - type: input
+    id: commit
+    attributes:
+      label: Source commit and protocol link
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Model, data provenance and geometry
+      description: Checkpoint digest, consented data provenance, independent scene split, native grid/overlap, query/candidate counts, controls.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Aggregate results including failures
+      description: Provide scene-macro results and measured resource scope, not raw restricted imagery, weights or private samples.
+    validations:
+      required: true
