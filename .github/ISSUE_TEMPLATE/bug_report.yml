@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a reproducible core API or CLI issue.
+title: "[bug] "
+body:
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and source version
+      description: OS, Python, NumPy, optional SciPy/PyTorch, release candidate or commit SHA.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: Minimal reproduction
+      description: Prefer the no-weight synthetic demo or small generated arrays. Do not upload credentials, checkpoints, private data, raw imagery or annotations.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected versus actual result
+    validations:
+      required: true
