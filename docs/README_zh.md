@@ -4,7 +4,9 @@
 
 ## 目前已验证
 
-10幅官方独立Massachusetts建筑航片测试，四切片低重叠布局、全目标切片检索（无已知坐标搜索限制），原始 DINOv3-B 精确匹配率1.64%，原有blank-SVD42.47%，等RMS位置均值BFD61.10%，当前图位置场65.68%，8/10图优于BFD；建筑IoU38.87%对照38.25%～38.69%，未降低。航空场向10幅原生高分辨率自然图零标定迁移时，精确匹配51.50%对等RMS位置均值49.30%、投影44.34%、原始15.64%，见[跨域验证](tile_cross_domain_results_2026-12-25.md)。不应把此结果扩大成任意跨实例匹配、任意模型或工业部署的性能承诺。详见[确认验证](tile_confirmatory_results_2026-12-25.md)。
+10幅官方独立Massachusetts建筑航片测试，四切片低重叠布局、全目标切片检索（无已知坐标搜索限制），原始 DINOv3-B 精确匹配率1.64%，原有blank-SVD42.47%，等RMS位置均值BFD61.10%，当前图位置场65.68%，8/10图优于BFD；建筑IoU38.87%，原始38.65%，但接缝区域没有明确改善，不能宣称提升已知原点拼接/分割性能。航空场向10幅原生高分辨率自然图零标定迁移时，精确匹配51.50%对等RMS位置均值49.30%、投影44.34%、原始15.64%，见[跨域验证](tile_cross_domain_results_2026-12-25.md)。不应把此结果扩大成任意跨实例匹配、任意模型或工业部署的性能承诺。详见[确认验证](tile_confirmatory_results_2026-12-25.md)。
+
+第二批全新10幅自然图及DINOv3-S/B双模型冻结验证已完成：S模型在3-token重叠时51.74%（等RMS均值49.06%，+2.68个百分点，8/10图获益），达到事先设定的门槛；B模型54.45%（均值53.13%）。8-token重叠时简单blank投影反而优于图校正。此结论只支持已实测的窄重叠检索场景，不外推为任意切片比例、模型家族或通用配准。详见[完整结果](cross_backbone_replication_results_2026-12-25.md)。
 
 ## CPU核心演示
 ```bash
@@ -14,10 +16,11 @@ visual-debias --help
 ```
 
 ## 实际用法
-1. 用已有编码器提取固定大小的重叠特征切片。可用自带DINOv3适配器（模型源码、权重需自行合法获取和保存，项目不打包）。
-2. 准备标定图清单：scene_id、canvas_shape、tile_shape、encoder_id、切片原点（均为token网格，以行、列顺序）及本地`.npy`特征文件。可附整个场景的布尔有效区域。
-3. 标定 `visual-debias calibrate --manifest calibration.json --output position-field.npz`。
-4. 对独立场景审计 `visual-debias audit --manifest independent.json --field position-field.npz --retrieval-queries 32 --output audit.json`。
-5. 校正单切片用 `apply`，校正并聚合完整大图用 `stitch`。输出包含显式有效覆盖mask；不填补空缺。 `--strength` 从0至1，0为归一化原始特征，1为全校正。
+1. 先检查标定布局：`visual-debias plan-grid --manifest geometry.json --output plan.json --require-connected`。也可用DINOv3适配器 `--plan-only` 在不加载权重的情况下检查真实影像尺寸/网格。四张仅有3-token重叠的角部切片有2,025个连通分量，不能独立拟合全局位置场；可以应用已有标定场。详见[几何预检](tile_api.md#plan-calibration-geometry-before-encoding)。
+2. 用已有编码器提取固定大小的重叠特征切片。可用自带DINOv3适配器（模型源码、权重需自行合法获取和保存，项目不打包）。
+3. 准备标定图清单：scene_id、canvas_shape、tile_shape、encoder_id、切片原点（均为token网格，以行、列顺序）及本地`.npy`特征文件。可附整个场景的布尔有效区域。
+4. 标定 `visual-debias calibrate --manifest calibration.json --output position-field.npz`。
+5. 对独立场景审计 `visual-debias audit --manifest independent.json --field position-field.npz --retrieval-queries 32 --output audit.json`。
+6. 校正单切片用 `apply`，校正并聚合完整大图用 `stitch`。输出包含显式有效覆盖mask；不填补空缺。 `--strength` 从0至1，0为归一化原始特征，1为全校正。
 
 具体清单格式及Python API见[英文主页/API](../README.md)和[API说明](tile_api.md)。本项目自有源代码采用[Apache-2.0许可证](../LICENSE)。第三方模型、权重与数据仍遵守各自原有许可，不随项目发布。欢迎按[贡献指南](../CONTRIBUTING.md)提交可复现的问题和改进。不能在相同标定场景上把一致性改善当成独立验证。
