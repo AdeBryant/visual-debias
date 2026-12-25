@@ -1,47 +1,90 @@
-# VisualDebias | 视觉基础模型可控空间去偏
+# VisualDebias | 视觉基础模型空间去偏与切片一致性
 
-Research prototype, private development. This project asks when frozen visual descriptors are overly sensitive to absolute image location, and whether a small one-pass feature correction can suppress spurious position matches while retaining useful geometry.
+**Private research prototype / development version 0.1.0.** The current core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
 
-**Status (2026-12-25):** frozen DINOv3 experiments on 216 SPair validation pairs and 10 Oxford real-view pairs; matched energy controls, semantic and geometric diagnostics, selective confidence, and a conservative continuous-strength audit. Universal feature deletion and continuous confidence ranking did not pass the joint practical gates; do not treat these as a new superior algorithm. Independent holdout remains sealed. See [long-term roadmap](docs/long_term_roadmap.md), [matched shams](docs/anchor_shams_2026-12-25.md) and [continuous path](docs/continuous_path_2026-12-25.md).
+## Why?
 
-## Run the independent CPU core
+The same physical patch may have substantially different embeddings when encoded at different positions in independent image tiles. This makes patch retrieval, comparison and stitching harder. Instead of deleting all features in a fixed channel subspace, fit a per-position additive field using exact matched-content overlaps in a few calibration scenes:
 
-Python 3.10+, NumPy.
-
-```bash
-python -m pip install -e .
-python -m unittest discover -s tests -v
-python -m visual_debias.demo
+```
+z(scene, tile, p) ≈ content(scene, global(p)) + b(p)
+min_b Σ_edges w ||b(q) − b(p) − (z_q − z_p)||²
+correct(z, p, strength) = normalize(z − strength · b(p))
 ```
 
-Synthetic test deliberately separates position from content and shifts the latter; it validates the implementation, not model performance.
+The weighted graph solve fixes the zero-mean gauge **within each connected component**. If observations form a disconnected graph, relative offsets between components cannot be identified; components are explicitly reported. This is an approximation to nuisance effects, not a claim that all layout information is undesirable or that image geometry has been estimated.
 
-## Optional first real-data diagnostic
+Inspired by [DVT (ECCV 2024)](https://github.com/Jiawei-Yang/Denoising-ViT), [BFD](https://arxiv.org/abs/2601.05328), [INSID3 (CVPR 2026 Oral)](https://github.com/visinf/INSID3) and [FeatSharp (ICML 2025)](https://github.com/NVlabs/FeatSharp). Independently implemented; no upstream code/weights or author's dataset distributed.
 
-Obtain the [official DINOv3 checkout and checkpoint](https://github.com/facebookresearch/dinov3) under its own terms and the [official SPair-71k archive](https://cvlab.postech.ac.kr/research/SPair-71k/) separately. Install the appropriate PyTorch and DINOv3 dependencies in an isolated environment. No third-party model or dataset is bundled.
+## Evidence: actual independent aerial test
 
-On Windows, the official pair filenames contain colons. Prepare a portable validation-only tree from the full official archive (also works on Linux):
+On 10 official Massachusetts Buildings test images, low-overlap 4-tile layout; pre-frozen field trained with 3 other train scenes, no test data fitting, all 2304 target tokens eligible in coordinate-unknown overlap retrieval. See [locked protocol](docs/tile_confirmatory_protocol.md) and [full result](docs/tile_confirmatory_results_2026-12-25.md).
+
+| Method | Exact retrieval | Within 1 token | Building IoU |
+|---|---:|---:|---:|
+| Raw DINOv3-B | 1.64% | 1.85% | 38.65% |
+| Blank-SVD projection (20) | 42.47% | 47.74% | 38.69% |
+| RMS-matched position-mean subtraction | 61.10% | 67.33% | 38.25% |
+| **Overlap field** | **65.68%** | **72.84%** | **38.87%** |
+| Spatially shuffled field | 1.16% | 2.77% | 38.48% |
+
+Eight of ten scenes improve over the strongest matched mean-field control; +4.59 percentage points scene-macro exact hit. Single-scene calibration variants all improved over equal-RMS mean controls on average, with different gain sizes. No unique segmentation speedup or broad cross-instance superiority claim. Natural-image cross-domain validation is planned/underway per [protocol](docs/tile_cross_domain_protocol.md). The preceding research ruled out several universal projection, confidence routing and geometric registration claims; negative experiments are intentionally retained.
+
+## Install core
+
+Python 3.10+, NumPy; SciPy needed only to fit fields.
 
 ```bash
-python -m scripts.prepare_spair_val --archive /path/to/SPair-71k.tar.gz --output /path/to/SPair-val-portable
+python -m pip install -e ".[tiles]"
+python -m visual_debias.tile_demo
+python -m visual_debias.cli --help
+```
+
+Existing reproducible synthetic demo `python -m visual_debias.demo` remains available. The new tile demo is synthetic, not a benchmark. Core API runs on CPU. Optional experiments need PyTorch, Pillow, OpenCV, scikit-learn and requests; supply the official DINOv3 checkout and authorized weights separately. No automatic model downloads. An offline local wheel build/install check was successful.
+
+## Using precomputed tiles
+
+A manifest contains one encoder/preprocessing identity, one fixed tile shape **in patch-token units**, and aligned tile origins within each scene. Each feature `.npy` is H×W×C or (H·W)×C. The input arrays may be unnormalized. Optional boolean canvas valid mask marks real covered patches; masked tokens are ignored. Paths are inside manifest's directory and files are read with pickle disabled.
+
+```json
+{
+  "encoder_id": "my-encoder:checkpoint-sha:preprocessing",
+  "tile_shape": [48, 48],
+  "scenes": [
+    {
+      "id": "calibration-a",
+      "canvas_shape": [48, 72],
+      "tiles": [
+        {"origin": [0, 0], "features": "tile_0.npy"},
+        {"origin": [0, 24], "features": "tile_1.npy"}
+      ]
+    }
+  ]
+}
 ```
 
 ```bash
-python -m scripts.pilot_spair --spair /path/to/SPair-val-portable \
-  --dinov3-repo /path/to/dinov3 --weights /path/to/dinov3_vits16_pretrain_lvd1689m-08c60483.pth \
-  --model small --size 768 --rank 20 --device cuda \
-  --output runs/spair-val-small-r20.json
+visual-debias calibrate --manifest calibration.json --output position-field.npz
+visual-debias audit --manifest independent.json --field position-field.npz --retrieval-queries 32 --output audit.json
+visual-debias apply --field position-field.npz --encoder-id my-encoder:checkpoint-sha:preprocessing --features tile_0.npy --strength 0.5 --output corrected.npy
+visual-debias stitch --manifest independent.json --field position-field.npz --taper --output mosaic.npz
 ```
 
-This runner selects validation only, records pair IDs, computes a normalized-black SVD reference, and compares rank-one, top-five, token-grid oracle and coordinate-trap rates. It uses discrete patch centers, **not** INSID3's official soft-argmax matcher; numerical results are not directly comparable to the published test PCK. The 216-pair validation pilot is complete; this is not the full official benchmark or a proposed method's evaluation. See [baseline results](docs/spair_pilot_2026-12-24.md). Checkpoint loading is strict and tensor-only; official ZIP checkouts can pass the verified commit via `--upstream-revision`.
+Apply strength 0–1; 0 keeps normalized raw features, 1 is full subtraction. Fields are encoder/preprocessing/tile-grid specific. Calibration field archive stores metadata and connected-component statistics; no pickle. Audits reject calibration scene IDs by default; a caller is responsible for maintaining true scene-disjoint inputs. Stitching returns features and an explicit coverage mask, leaving invalid/uncovered cells zero; no fabricated data. See [API and integration notes](docs/tile_api.md).
 
-## Research roadmap
+## Optional DINOv3 adapter
 
-1. Confirm the position-related error after a strong, matched-rank reference.
-2. Separate whole-patch displacement from subpatch sampling effects; examine candidate recovery and held-out planar geometry.
-3. Only if meaningful residual errors remain, fit and compare a new low-cost correction with matched rank and one-pass inference.
-4. If successful, extend to additional visual backbones/tasks, Polish APIs, benchmarks and reproducible release.
+Use official DINOv3 repo and authorized local checkpoint; Meta's model terms apply separately. This example extracts native-scale tiles, does not resize source imagery, and explicitly marks incomplete outer patch cells invalid.
 
-Detailed design: [Pilot protocol](docs/pilot_protocol.md). Initial local verification: [2026-12-24](docs/verification_2026-12-24.md).
+```bash
+python -m scripts.extract_dino_tiles --images /path/to/calibration.tif --output calib_tiles --dinov3-repo /path/to/dinov3 --weights /path/to/dinov3_vitb16_pretrain_lvd1689m-73cec8be.pth --source-revision 6876159a11b4df116f30f667f8c9888617df0751 --backbone base --tile 768 --stride 384
+visual-debias calibrate --manifest calib_tiles/manifest.json --output position-field.npz
+```
 
-The core is independently written. Third-party checkpoints, datasets, upstream code and derived cached artifacts are not included. License selection is deferred until release review.
+Repeat extraction with a distinct image and identical encoder/preprocessing, then use audit/stitch. For calibration, multiple differently placed overlapping tiles are needed; disconnected graph gauges constrain extrapolation.
+
+## Reproducibility and boundaries
+
+[Research charter](docs/long_term_roadmap.md) · [Field derivation and controls](docs/additive_field_2026-12-25.md) · [Backbone scale](docs/backbone_scale_2026-12-25.md) · [Low-overlap validation](docs/tile_low_overlap_scarce_2026-12-25.md) · [Independent official test](docs/tile_confirmatory_results_2026-12-25.md) · [Engineering verification](docs/engineering_verification_2026-12-25.md)
+
+Do not claim universal debiasing or that correction removes all position. Position and context are entangled; the additive field may hurt semantic relationships, and small overlap restricts identifiable components. The user has not approved a public license/release yet. Use only lawful, appropriately licensed local weights and imagery.

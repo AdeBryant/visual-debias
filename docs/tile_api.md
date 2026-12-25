@@ -1,0 +1,36 @@
+# Overlap field API and CLI
+
+Coordinates are **patch index rows/columns**, not latitude, longitude or unregistered image offsets. Tile inputs must have the same encoder, checkpoint, preprocessing, tile shape and channels; grids must refer to the same known coordinate canvas per scene. To register two unaligned images use a separate geometric registration method first. Fields are not universally transferable across models or resolutions. For calibration with regular strides, connected components are identifiable only up to each component's vector constant; this implementation pins zero mean per component and reports sizes/residual. A staggered second layout or multiple origins may connect components; it requires calibration-only encoder time. No guarantees of arbitrary extrapolation or semantic preservation.
+
+```python
+from visual_debias.tile_api import FeatureScene, TileCalibrator, PositionField, audit_scene, apply_scene, mosaic_scene
+
+# feature arrays are HxWxC or flattened; tile origins are (row, col)
+train = FeatureScene("calibration-a", (48,72), (48,48),
+                     {(0,0): features_a, (0,24): features_b})
+calibrator = TileCalibrator("encoder/checkpoint/preprocessing", (48,48))
+calibrator.add(train)  # repeat with separate calibration scenes
+field = calibrator.fit()
+field.save("position-field.npz")  # exclusive create, no overwrite
+loaded = PositionField.load("position-field.npz")
+result = audit_scene(independent_scene, loaded,
+                     encoder_id="encoder/checkpoint/preprocessing",
+                     strength=1., retrieval_queries=32)
+corrected = apply_scene(independent_scene, loaded,
+                        encoder_id="encoder/checkpoint/preprocessing",
+                        strength=0.5)
+dense, valid = mosaic_scene(corrected, taper=True)
+```
+
+Functions:
+- `FeatureScene.validated()`: validates placement, feature dimensions/channel count and boolean mask; normalizes only valid token vectors. Invalid values represented as zeros only where the mask is false.
+- `TileCalibrator.add`: accumulates matched differences for actual co-registered overlaps, binned by relative tile shift. Spatial neighbor lookup uses origin buckets, avoids enumerating all non-overlap tile pairs. `fit` uses SciPy sparse graph solve, weighted by valid observations; learning uses no class labels.
+- `PositionField.apply`: exact encoder ID and grid/channel match, strength finite within [0,1], zero-norm guard. Apply is NumPy-only. Save/load archive with numeric field and JSON metadata, pickle disabled.
+- `audit_scene`: raw/corrected cosine drift and optional deterministic full valid target-tile retrieval per directed overlap with known match used only for evaluation. Matching in audit is a diagnostic, not image registration. Duplicate spatial queries are not IID. Calibration scene IDs rejected by default.
+- `mosaic_scene`: raw uniform or strictly-positive half-sample sine-squared taper. Returns dense feature array and explicit covered boolean mask; zero values outside coverage. No hidden extrapolation.
+- CLI paths in input manifests must name `.npy` arrays inside the manifest directory. `calibrate`, `audit`, `stitch` and `apply` fail rather than overwrite outputs. A field from different preprocessing/weights must be recalibrated.
+- Optional DINOv3 adapter takes explicit local image list, checkpoint with known SHA256, local official repository and source revision. Input is native RGB, pad to complete patches/tile sizes, mark partial or out-of-image outer patches invalid. The manifest includes original pixel dimensions. Use exactly the same tile size and encoder ID for calibration and inference. A single tile has no overlap; it can be corrected with an existing calibrated field, not fitted alone.
+- For many very large scenes stream them through Python `add` to avoid retaining all tile arrays. For CLI, manifest paths are loaded as scene arrays; memory use scales with manifest size and relative-shift edge buffers. Benchmark-specific code is not fully optimized for production distributed tiling.
+
+## Known limitations
+The field fits appearance-plus-context differences approximately. Same pixels across crops can legitimately have different semantics due to visible context. Do not use exact overlap agreement as sole evidence of correctness; compare downstream quality. Image-domain transfer, partial/open grid extrapolation and single-image calibration scope must be measured; unsupported grid positions have no estimated offsets. No third-party model or data in code package.

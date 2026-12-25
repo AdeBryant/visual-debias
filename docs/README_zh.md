@@ -1,0 +1,23 @@
+# VisualDebias：大图切片空间一致性校正
+
+目前核心方向是**冻结视觉基础模型的重叠切片位置场校正**，不是通用视觉模型特征通道删除。输入采用任意编码器输出的特征图和已知的切片网格原点，在同一物理位置的重叠区域拟合共享的位置偏移量。推理时仅做一次可控向量减法及归一化，不需再次训练视觉模型，也不需追加编码器前向。
+
+## 目前已验证
+
+10幅官方独立Massachusetts建筑航片测试，四切片低重叠布局、全目标切片检索（无已知坐标搜索限制），原始 DINOv3-B 精确匹配率1.64%，原有blank-SVD42.47%，等RMS位置均值BFD61.10%，当前图位置场65.68%，8/10图优于BFD；建筑IoU38.87%对照38.25%～38.69%，未降低。不应把此结果扩大成任意跨实例匹配、任意模型或工业部署的性能承诺。详见[确认验证](tile_confirmatory_results_2026-12-25.md)。
+
+## CPU核心演示
+```bash
+python -m pip install -e ".[tiles]"
+python -m visual_debias.tile_demo
+visual-debias --help
+```
+
+## 实际用法
+1. 用已有编码器提取固定大小的重叠特征切片。可用自带DINOv3适配器（模型源码、权重需自行合法获取和保存，项目不打包）。
+2. 准备标定图清单：scene_id、canvas_shape、tile_shape、encoder_id、切片原点（均为token网格，以行、列顺序）及本地`.npy`特征文件。可附整个场景的布尔有效区域。
+3. 标定 `visual-debias calibrate --manifest calibration.json --output position-field.npz`。
+4. 对独立场景审计 `visual-debias audit --manifest independent.json --field position-field.npz --retrieval-queries 32 --output audit.json`。
+5. 校正单切片用 `apply`，校正并聚合完整大图用 `stitch`。输出包含显式有效覆盖mask；不填补空缺。 `--strength` 从0至1，0为归一化原始特征，1为全校正。
+
+具体清单格式及Python API见[英文主页/API](../README.md)和[API说明](tile_api.md)。本项目目前为私有研发版，尚未公开或确定开源许可证。不能在相同标定场景上把一致性改善当成独立验证。
