@@ -107,3 +107,48 @@ The first S 16× test missed the macro-AP criterion; we did not retune or reuse 
 | **S spatial PQ48 quality profile** | **12.96×** | **55.22%** | **78.01%** | **63.16%** | **61.29%** | **62.11%** |
 
 The quality profile meets every prospectively registered primary gate on this new cohort: ≥12× complete compression; mIoU/macro AP/P@10/P@100 each no more than 1 percentage point below FP16; similar or better semantic performance at smaller equivalent-budget storage than global PQ52; all 240 certified queries preserve full compressed-domain Top10; actual suffix bytes per query 1,330,576 vs 2,663,613 (−50.0%) and total query mean-of-scene-median latency 5.991 vs 13.747 ms (−56.4%). All four scenes benefit in returned bytes and end-to-end query latency against global PQ52. Full GPU cache still faster (3.419ms spatial vs 3.426ms global); the same spatial code full suffix stream 5.925ms was marginally faster than local certified range mode. This result supports a **quality/storage trade-off** at ~13×, not a repair of the original 16× holdout failure or a new universal speed claim. Users can fit rank96 for 384-channel maps with the generic API; no fit weights bundled. These remain research-harness measurements, not a performance contract for the production API.
+
+## Shared dictionaries and industrial pilot (v0.2.1)
+
+For collections of feature maps encoded with **the same fitted calibration**, a self-contained index per image repeats identical dictionary bytes. `SpatialPQCollection.pack` stores one verified dictionary and copies the exact original per-image code arrays and anchors. It never refits or re-encodes; source indices are unchanged. A collection is portable as a directory, without external links. Per-scene storage excludes the shared dictionary; collection storage includes it once plus manifests.
+
+```python
+from visual_debias import SpatialPQCollection
+collection = SpatialPQCollection.pack({"a": "index_a", "b": "index_b"}, "collection")
+with collection.open_index("a") as index:
+    roi = index.decode_roi(2, 3, 10, 11)
+    result = index.search(query, k=10)
+print(collection.storage_bytes)
+```
+
+```bash
+visual-debias-pq pack --scene a=index_a --scene b=index_b --output collection
+visual-debias-pq collection-info collection
+visual-debias-pq inspect collection --scene a
+visual-debias-pq roi collection --scene a --bounds 2 3 10 11 --output roi.npy
+visual-debias-pq search collection query.npy --scene b --k 10
+```
+
+The legacy standalone index workflow is unchanged. Packing rejects different dictionary bytes and existing output paths. A collection does not implement a cross-scene global search or claim improved exact original-FP16 rankings.
+
+### Independent industrial anomaly detection pilot
+
+[VisA](https://github.com/amazon-science/spot-diff) (ECCV 2022; official one-class split; dataset CC BY 4.0), categories candle and capsules. Per category: 24 training-normal images for calibration, another 24 disjoint training-normal gallery images, 24 normal and 24 anomalous test images. 96 held-out test images total. DINOv3-S dense patches, long edge capped at 1280 without upsampling. Cosine nearest-normal-bank anomaly score, mean top 1% for image score; token ground truth is any positive pixel within a native patch. The test was run once using frozen parameters, no test labels for model or calibration selection. Both compression approaches used a shared training calibration in each category but persisted separate per-image files in the original run.
+
+| Macro-average across two categories | FP16 | Global PCA-PQ2 | SpatialPQ |
+|---|---:|---:|---:|
+| Image AUROC | 94.835% | 94.878% | 95.052% |
+| Token AUROC | 97.671% | 97.759% | 97.794% |
+| Token AP | 54.238% | 54.001% | 54.205% |
+| Mean category-median query (ms) | 19.235 | 35.538 | 50.310 |
+
+The compressed-domain anomaly score uses a dense batched scan, not certified range search. The original quality gates were met, but **the preregistered 8× actual gallery-storage requirement failed** (7.51× candle, 6.51× capsules); repeated dictionaries were charged to each stored index. The spatial resident bank tensor footprint fell by about 72.8%, but the dense scan was slower and query transient GPU memory was higher. This is not evidence of universal acceleration.
+
+After freezing these results, the collection implementation was verified without rerunning the held-out anomaly test or modifying any feature code. The new layout copies one identical dictionary per category and stores every original code array byte-for-byte. All 192 payload-file checksums, 48 per-image ROI comparisons, and 48 normal-gallery-query result comparisons matched exactly. Actual file totals include the collection manifests.
+
+| Category | FP16 gallery | Original SpatialPQ | Packed SpatialPQ | Packed global control |
+|---|---:|---:|---:|---:|
+| candle | 106,171,392 B | 14,145,480 B (7.51×) | 8,490,979 B (12.50×) | 8,020,070 B (13.24×) |
+| capsules | 78,154,752 B | 12,010,440 B (6.51×) | 6,355,939 B (12.30×) | 5,977,190 B (13.08×) |
+
+The global control was also packed by copying the identical dictionary once. It is smaller and faster for this resident-bank dense scan; spatial indexing is intended for spatial ROI and selective reads instead. The engineering correction removes duplicate bytes, not a retrospective pass of the original storage gate. No VisA images, masks, encoder weights, fitted codebooks or feature data are redistributed.

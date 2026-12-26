@@ -241,18 +241,21 @@ class SpatialPQIndex:
         return self
     def __exit__(self,*args):self.close()
     @classmethod
-    def open(cls,path,*,verify=True):
+    def open(cls,path,*,verify=True,dictionary_dir=None):
         p=Path(path);m=json.loads((p/"index.json").read_text(encoding="utf-8"))
         if m.get("format")!="visual-debias-spatial-pq" or m.get("version")!=VERSION:raise ValueError("unsupported/incomplete index")
         shape=m.get("shape")
         if not isinstance(shape,list) or len(shape)!=3 or any(type(n)!=int or n<=0 for n in shape):raise ValueError("invalid shape")
         h,w,c=shape;n=h*w
         if set(m.get("files",{}))!=set(FILES):raise ValueError("invalid index file manifest")
+        shared=m.get("shared_dictionary",False)
+        if type(shared)!=bool or shared!=(dictionary_dir is not None):raise ValueError("shared dictionary must be explicitly supplied for collection index")
+        dictionary=Path(dictionary_dir) if shared else p
         for name in FILES:
-            f=p/name;rec=m["files"][name]
+            f=(dictionary if name in ("basis.npy","books.npy") else p)/name;rec=m["files"][name]
             if not f.is_file() or f.stat().st_size!=rec.get("bytes"):raise ValueError("missing/truncated component "+name)
             if verify and _sha(f)!=rec.get("sha256"):raise ValueError("checksum mismatch "+name)
-        codec=SpatialPQCodec(np.load(p/"basis.npy",allow_pickle=False),np.load(p/"books.npy",allow_pickle=False),m["block_size"]);split=m["split"]
+        codec=SpatialPQCodec(np.load(dictionary/"basis.npy",allow_pickle=False),np.load(dictionary/"books.npy",allow_pickle=False),m["block_size"]);split=m["split"]
         if type(split)!=int or not 1<=split<codec.groups or c!=codec.channels or m.get("groups")!=codec.groups or m.get("centroids")!=codec.books.shape[1]:raise ValueError("invalid calibration metadata")
         def arr(name,shape,dtype):
             a=np.load(p/name,mmap_mode="r",allow_pickle=False)
@@ -265,7 +268,7 @@ class SpatialPQIndex:
         return cls(p,m,codec,prefix,suffix,anchors,bounds,verify)
     @property
     def storage_bytes(self):
-        return (self.path/"index.json").stat().st_size+sum((self.path/f).stat().st_size for f in FILES)
+        return (self.path/"index.json").stat().st_size+sum((self.path/f).stat().st_size for f in FILES if not (self.manifest.get("shared_dictionary",False) and f in ("basis.npy","books.npy")))
     def decode_roi(self,y0,x0,y1,x1):
         """Decode native token ROI [y0:y1,x0:x1], no whole map decode."""
         if self._closed:raise ValueError('index is closed')
