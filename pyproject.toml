@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "visual-debias"
-version = "0.1.0"
-description = "Controlled overlap-calibrated position fields for frozen tiled visual features"
+version = "0.2.0"
+description = "Spatial calibration, stitching and compact randomly addressable visual feature indices"
 readme = "README.md"
 keywords = ["vision-foundation-models", "tiled-features", "position-calibration", "feature-retrieval"]
 classifiers = [
@@ -38,3 +38,4 @@ experiments = ["scipy>=1.10", "Pillow>=9.1", "torch>=2.3", "opencv-python>=4.10"
 
 [project.scripts]
 visual-debias = "visual_debias.cli:main"
+visual-debias-pq = "visual_debias.spatial_pq_cli:main"

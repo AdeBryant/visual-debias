@@ -46,6 +46,10 @@ jobs:
         run: python -m compileall -q visual_debias scripts
       - name: Synthetic demo
         run: python -m visual_debias.tile_demo
+      - name: Synthetic SpatialPQ integration
+        run: |
+          python -m scripts.demo_spatial_pq --output ci_pq_demo
+          python -m scripts.benchmark_spatial_pq --index ci_pq_demo/index --queries ci_pq_demo/queries.npy --output ci_pq_demo/benchmark.json
       - name: Build distributable wheel
         run: python -m pip wheel --no-deps --wheel-dir dist .
       - name: Verify package license and clean CLI entrypoint
@@ -53,3 +57,4 @@ jobs:
           python -c "import glob,zipfile; wheels=glob.glob('dist/*.whl'); assert len(wheels)==1; z=zipfile.ZipFile(wheels[0]); assert any(n.endswith('/licenses/LICENSE') for n in z.namelist()); print(wheels[0])"
           python -c "import glob,subprocess,sys; subprocess.check_call([sys.executable,'-m','pip','install','--force-reinstall','--no-deps',glob.glob('dist/*.whl')[0]])"
           visual-debias --help
+          visual-debias-pq --help

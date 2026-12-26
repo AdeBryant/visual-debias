@@ -2,7 +2,20 @@
 
 [![CPU package verification](https://github.com/AdeBryant/visual-debias/actions/workflows/ci.yml/badge.svg)](https://github.com/AdeBryant/visual-debias/actions/workflows/ci.yml)
 
-**Version 0.1.0 research release candidate · Apache-2.0.** The current core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
+**v0.2.0 research candidate · Apache-2.0.** The original v0.1 core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
+
+## New in v0.2.0: SpatialPQ feature storage (research candidate)
+
+VisualDebias now includes an optional, model-agnostic spatial residual PQ index with block-addressable ROI decoding and certified compressed-domain search. It is complementary to the previous tiling/position calibration, not dependent on it. On five untouched ~4K–9K LandCover.ai images, the frozen research implementation stored DINOv3-B/S features at **16.24×/16.27×** FP16 compression and reduced actual local range-read bytes by **56.1%/63.1%** and query latency by **53.0%/60.2%** relative to the similarly implemented global PCA-PQ2 control. All 600 certified queries matched their own full compressed-domain top10. B passed the preregistered quality gate; **S missed macro-AP noninferiority by 1.54 pp relative to FP16**. These are the frozen research-harness measurements, not a speed guarantee for the generalized API, and fully GPU-resident lookup is faster. See [method, API, full comparison and limitations](docs/spatial_pq.md).
+
+**中文：** 空间分块特征压缩、局部解码、按需范围读取及压缩域精确检索；DINOv3-B独立验证全部通过，S在macro-AP未达到预设非劣门槛。适用受带宽和存储约束的大图特征库，不宣称所有任务精度提升或比显存常驻查询更快。
+
+```bash
+python -m pip install -e .
+python -m scripts.demo_spatial_pq --output pq_demo
+visual-debias-pq inspect pq_demo/index
+python -m scripts.benchmark_spatial_pq --index pq_demo/index --queries pq_demo/queries.npy --output pq_demo/benchmark.json
+```
 
 ## Why?
 
