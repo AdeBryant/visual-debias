@@ -2,7 +2,7 @@
 
 [![CPU package verification](https://github.com/AdeBryant/visual-debias/actions/workflows/ci.yml/badge.svg)](https://github.com/AdeBryant/visual-debias/actions/workflows/ci.yml)
 
-**v0.2.0 research candidate · Apache-2.0.** The original v0.1 core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
+**v0.2.1 research candidate · Apache-2.0.** The original v0.1 core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
 
 ## New in v0.2.0: SpatialPQ feature storage (research candidate)
 
@@ -16,6 +16,8 @@ python -m scripts.demo_spatial_pq --output pq_demo
 visual-debias-pq inspect pq_demo/index
 python -m scripts.benchmark_spatial_pq --index pq_demo/index --queries pq_demo/queries.npy --output pq_demo/benchmark.json
 ```
+
+**v0.2.1 collection extension:** deduplicate identical dictionaries across feature maps without re-encoding. A frozen 96-image VisA industrial anomaly pilot retained detection quality; initial 8× storage gate failed due to duplicate dictionaries, subsequently reduced to actual 12.30–12.50× via lossless collection packing, but dense resident anomaly scanning was slower. See [industrial evidence and CLI](docs/spatial_pq.md#shared-dictionaries-and-industrial-pilot-v021).
 
 ## Why?
 
