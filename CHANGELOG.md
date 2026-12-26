@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — shared-dictionary collections (research candidate)
+
+- Lossless packing with one identical dictionary across multiple feature maps, collection CLI and integrity/parity tests.
+- Frozen independent VisA pilot preserves anomaly quality, but the original standalone-index storage gate failed and dense scanning was slower. Subsequent engineering-only packed layouts achieve 12.30–12.50× actual FP16 storage reduction; no test retuning or claim of universal speedup.
+
 ## 0.2.0 — SpatialPQ research candidate (not a tagged release)
 
 - Model-agnostic train-only spatial residual PQ, block-major range-addressable storage, CPU reference and optional CUDA encode/search, independent ROI decoding, file integrity checks and deterministic compressed-domain certified retrieval.
