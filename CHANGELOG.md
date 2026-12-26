@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — SpatialPQ research candidate (not a tagged release)
+
+- Model-agnostic train-only spatial residual PQ, block-major range-addressable storage, CPU reference and optional CUDA encode/search, independent ROI decoding, file integrity checks and deterministic compressed-domain certified retrieval.
+- Added fit/encode/inspect/ROI/search CLI, no-weight demo and benchmark, and cross-platform tests including edge blocks, ties, invalid inputs and optional CUDA parity.
+- Frozen five-scene independent DINOv3 B/S evidence supports narrower bandwidth/storage-constrained retrieval efficiency; B met all pre-registered gates, S missed macro-AP noninferiority. No universal semantic or resident-GPU speed claim. See [SpatialPQ evidence and limitations](docs/spatial_pq.md).
+
 ## 0.1.0 — release candidate (not a tagged release)
 
 - Overlap-calibrated additive position field, explicit per-component gauge,
