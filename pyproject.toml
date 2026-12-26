@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "visual-debias"
-version = "0.2.0"
+version = "0.2.1"
 description = "Spatial calibration, stitching and compact randomly addressable visual feature indices"
 readme = "README.md"
 keywords = ["vision-foundation-models", "tiled-features", "position-calibration", "feature-retrieval"]
