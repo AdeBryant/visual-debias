@@ -15,6 +15,7 @@ class TorchSpatialPQSearcher:
         if not device.startswith("cuda") or not torch.cuda.is_available():raise ValueError("CUDA unavailable")
         if precision not in ("float32","float64") or chunk<1:raise ValueError("invalid precision/chunk")
         if index._closed:raise ValueError("index is closed")
+        if index.roi_only:raise ValueError("ROI-only reader; open a search-enabled index")
         self.torch=torch;self.index=index;self.device=device;self.precision=precision;self.chunk=int(chunk)
         self.dtype=torch.float64 if precision=="float64" else torch.float32
         self.basis=torch.as_tensor(np.array(index.codec.basis),device=device,dtype=self.dtype)
