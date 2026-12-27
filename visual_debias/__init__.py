@@ -5,5 +5,6 @@ from .spatial_pq import SpatialPQCodec, SpatialPQIndex, SearchResult
 
 from .spatial_pq_collection import SpatialPQCollection
 from .spatial_array import SpatialPQArray
+from .adaptive_search import IOProfile, AdaptiveSearcher, CollectionSearcher
 
-__all__ = ["Basis", "fit_blank_basis", "remove_subspace", "unit_rows", "evaluate_ranked_matches", "SpatialPQCodec", "SpatialPQIndex", "SearchResult", "SpatialPQCollection", "SpatialPQArray"]
+__all__ = ["Basis", "fit_blank_basis", "remove_subspace", "unit_rows", "evaluate_ranked_matches", "SpatialPQCodec", "SpatialPQIndex", "SearchResult", "SpatialPQCollection", "SpatialPQArray", "IOProfile", "AdaptiveSearcher", "CollectionSearcher"]
