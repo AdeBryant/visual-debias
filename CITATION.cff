@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use VisualDebias, please cite the exact source commit and linked experimental protocol. The current package is a research release candidate, not a peer-reviewed paper."
-title: "VisualDebias: Overlap-Calibrated Position Fields for Frozen Visual Embeddings"
+title: "VisualDebias: Spatial Feature Storage and Adaptive Retrieval for High-Resolution Visual Embeddings"
 authors:
   - name: "VisualDebias contributors"
 type: software
-version: 0.1.0
+version: 0.4.0
 repository-code: "https://github.com/AdeBryant/visual-debias"
 license: Apache-2.0
 keywords:
@@ -12,3 +12,5 @@ keywords:
   - tiled features
   - overlap calibration
   - feature consistency
+  - feature compression
+  - adaptive range access
