@@ -4,6 +4,7 @@ The suffix is served only from an already verified local file on 127.0.0.1.
 """
 from __future__ import annotations
 import argparse,json,time,threading,http.client,socket,re,tempfile
+from dataclasses import replace
 from pathlib import Path
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 import numpy as np
@@ -89,9 +90,10 @@ def main(argv=None):
     p.add_argument("--index",required=True,type=Path);p.add_argument("--queries",required=True,type=Path)
     p.add_argument("--output",required=True,type=Path);p.add_argument("--delays-ms",type=float,nargs="*",default=[.5,2.,5.])
     p.add_argument("--bandwidth-mb-s",type=float,default=100.)
+    p.add_argument("--max-request-mib",type=int,default=8)
     a=p.parse_args(argv)
     if a.output.exists():raise FileExistsError(a.output)
-    if a.bandwidth_mb_s<=0 or any(d<0 for d in a.delays_ms):p.error("invalid delay/bandwidth")
+    if a.bandwidth_mb_s<=0 or a.max_request_mib<1 or any(d<0 for d in a.delays_ms):p.error("invalid delay/bandwidth")
     qs=np.load(a.queries,allow_pickle=False)
     if qs.ndim!=2 or not len(qs):p.error("queries must be nonempty N×C")
     res=[]
@@ -100,11 +102,13 @@ def main(argv=None):
         with probe.open("rb",buffering=0) as f:
             def local(pos,n):f.seek(pos);return f.read(n)
             profile,cal=calibrate(local,probe.stat().st_size)
+        profile=replace(profile,max_request_bytes=a.max_request_mib*1048576)
         r=run(idx,qs,profile,None,"warm local filesystem");r["calibration"]=cal;res.append(r);print(r["condition"],r["summary"],flush=True)
         suffix=idx.path/"suffix.npy";total=suffix.stat().st_size
         for delay in a.delays_ms:
             with _RangeServer(suffix,probe,delay/1000,a.bandwidth_mb_s*1e6) as srv:
                 profile,cal=calibrate(lambda pos,n:srv.read("/probe",pos,n,probe.stat().st_size),probe.stat().st_size)
+                profile=replace(profile,max_request_bytes=a.max_request_mib*1048576)
                 r=run(idx,qs,profile,lambda pos,n:srv.read("/suffix",pos,n,total),f"loopback HTTP {delay:g} ms injected, {a.bandwidth_mb_s:g} MB/s paced")
                 r["calibration"]=cal;res.append(r);print(r["condition"],r["summary"],flush=True)
     with a.output.open("x",encoding="utf-8") as f:json.dump(res,f,indent=2)
