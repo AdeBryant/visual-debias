@@ -4,6 +4,10 @@
 
 **v0.3.0 research candidate · Apache-2.0.** The original v0.1 core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
 
+## Independent broader validation
+
+[Cross-family and workload report](docs/comprehensive_validation.md): 74 independent natural-image tests with DINOv2/CLIP, Faiss global PQ at matched rank and near-matched actual bytes, 592 exact compressed-domain queries, and two fresh full ~9K scenes. The same exact compressed index on those large maps returned 94.6% fewer suffix bytes and showed 35.4% lower cold-advised local query latency, while small-map selective search and full dense classification were slower. No claims of external adoption, original-FP16 exactness or universal acceleration.
+
 ## New in v0.3.0: use SpatialPQ through standard array ecosystems
 
 SpatialPQ can now be read as a read-only lazy HWC array by **Xarray** and **Dask** without changing the application to a bespoke index API. An ROI-only reader computes block addresses without allocating three full-scene coordinate tables. This is explicitly a lossy *normalized embedding* cache, not a transparent replacement for arbitrary raw model activations or a lossless Zarr array.
