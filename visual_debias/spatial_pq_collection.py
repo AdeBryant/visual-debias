@@ -72,9 +72,9 @@ class SpatialPQCollection:
     @property
     def storage_bytes(self):
         return sum(p.stat().st_size for p in self.path.rglob("*") if p.is_file())
-    def open_index(self,name):
+    def open_index(self,name,*,roi_only=False):
         name=_name(name)
         if name not in self.manifest["scenes"]:raise KeyError(name)
         q=_child(self.path/"scenes",name);dic=_child(self.path,"dictionary")
-        return SpatialPQIndex.open(q,verify=self.verify,dictionary_dir=dic)
+        return SpatialPQIndex.open(q,verify=self.verify,dictionary_dir=dic,roi_only=roi_only)
 
