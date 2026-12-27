@@ -24,7 +24,10 @@ def main(argv=None):
     cs.add_argument("collection");cs.add_argument("query");cs.add_argument("--k",type=int,default=10)
     cs.add_argument("--mode",choices=("adaptive","certified","full"),default="adaptive")
     cs.add_argument("--max-open-scenes",type=int,default=4);cs.add_argument("--no-global-prune",action="store_true")
-    for pp in (s,cs):
+    bs=sub.add_parser("search-batch",help="CPU exact batch with budgeted suffix residency")
+    bs.add_argument("index");bs.add_argument("queries");bs.add_argument("--scene")
+    bs.add_argument("--k",type=int,default=10);bs.add_argument("--cache-policy",choices=("adaptive","always","never"),default="adaptive")
+    for pp in (s,cs,bs):
         pp.add_argument("--request-ms",type=float,default=.01)
         pp.add_argument("--bandwidth-mb-s",type=float,default=500.)
         pp.add_argument("--max-request-mib",type=int,default=8)
@@ -45,6 +48,19 @@ def main(argv=None):
             "mode":a.mode,"candidate_count":z.candidate_count,"read_bytes":z.read_bytes,"range_requests":z.range_requests,
             "scenes_pruned":z.scenes_pruned,"query_seconds":z.elapsed_seconds,"routes":z.routes,
             "score_domain":"compressed feature index, not original FP16"}))
+        return 0
+    if a.action=="search-batch":
+        from .adaptive_search import AdaptiveSearcher
+        from .spatial_pq_collection import SpatialPQCollection
+        context=SpatialPQCollection.open(a.index).open_index(a.scene) if a.scene else SpatialPQIndex.open(a.index)
+        with context as idx:
+            z=AdaptiveSearcher(idx,profile()).search_batch(np.load(a.queries,allow_pickle=False),a.k,cache_policy=a.cache_policy)
+        print(json.dumps({"cache_policy":z.cache_policy,"cached_after_queries":z.cached_after_queries,
+             "cache_load_bytes":z.cache_load_bytes,"cache_load_requests":z.cache_load_requests,
+             "cache_load_seconds":z.cache_load_seconds,"read_bytes":z.read_bytes,"range_requests":z.range_requests,
+             "batch_seconds":z.elapsed_seconds,"results":[{"coordinates_yx":r.coordinates.tolist(),
+                 "scores":r.scores.tolist(),"route":r.route} for r in z.results],
+             "score_domain":"compressed feature index, not original FP16"}))
         return 0
     if a.action=="fit":
         c=SpatialPQCodec.fit((np.load(q,mmap_mode="r",allow_pickle=False) for q in a.maps),rank=a.rank,block_size=a.block_size,centroids=a.centroids,samples_per_map=a.samples_per_map,iterations=a.iterations,seed=a.seed,device=a.device)
