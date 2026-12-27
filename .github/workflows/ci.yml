@@ -39,9 +39,11 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install core and test visitor dependencies
-        run: python -m pip install ".[tiles]" Pillow
+        run: python -m pip install ".[tiles,arrays]" Pillow
       - name: Unit tests (no weights or real datasets)
         run: python -m unittest discover -s tests -v
+      - name: Verify registered Xarray backend
+        run: python -c "import xarray as xr; assert 'spatialpq' in xr.backends.list_engines(); print(xr.backends.list_engines()['spatialpq'])"
       - name: Check syntax of optional research scripts
         run: python -m compileall -q visual_debias scripts
       - name: Synthetic demo
