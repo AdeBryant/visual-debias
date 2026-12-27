@@ -227,11 +227,14 @@ class SpatialPQIndex:
     For verify=False callers must trust an already verified immutable index;
     checksum validation is not cryptographic authentication.
     """
-    def __init__(self,path,manifest,codec,prefix,suffix,anchors,bounds,verified):
+    def __init__(self,path,manifest,codec,prefix,suffix,anchors,bounds,verified,roi_only=False):
         self.path=Path(path);self.manifest=manifest;self.codec=codec
         self.shape=tuple(manifest["shape"]);self.split=manifest["split"]
         self.prefix=prefix;self.suffix=suffix;self.anchors=anchors;self.bounds=bounds
-        self.order,self.inverse,self.block_ids=_order(*self.shape[:2],codec.block_size);self.verified=verified;self._closed=False
+        self.roi_only=bool(roi_only)
+        if self.roi_only:self.order=self.inverse=self.block_ids=None
+        else:self.order,self.inverse,self.block_ids=_order(*self.shape[:2],codec.block_size)
+        self.verified=verified;self._closed=False
     def close(self):
         if not self._closed:
             for a in (self.prefix,self.suffix,self.anchors,self.bounds):a._mmap.close()
@@ -241,7 +244,7 @@ class SpatialPQIndex:
         return self
     def __exit__(self,*args):self.close()
     @classmethod
-    def open(cls,path,*,verify=True,dictionary_dir=None):
+    def open(cls,path,*,verify=True,dictionary_dir=None,roi_only=False):
         p=Path(path);m=json.loads((p/"index.json").read_text(encoding="utf-8"))
         if m.get("format")!="visual-debias-spatial-pq" or m.get("version")!=VERSION:raise ValueError("unsupported/incomplete index")
         shape=m.get("shape")
@@ -265,7 +268,7 @@ class SpatialPQIndex:
         anchors=arr("anchors.npy",(math.ceil(h/codec.block_size)*math.ceil(w/codec.block_size),c),"float16")
         bounds=arr("bounds.npy",(n,2),"float32")
         if not np.isfinite(anchors).all() or not np.isfinite(bounds).all() or np.any(bounds[:,0]<=0) or np.any(bounds[:,1]<0):raise ValueError("invalid anchor/bound")
-        return cls(p,m,codec,prefix,suffix,anchors,bounds,verify)
+        return cls(p,m,codec,prefix,suffix,anchors,bounds,verify,roi_only)
     @property
     def storage_bytes(self):
         return (self.path/"index.json").stat().st_size+sum((self.path/f).stat().st_size for f in FILES if not (self.manifest.get("shared_dictionary",False) and f in ("basis.npy","books.npy")))
@@ -274,15 +277,23 @@ class SpatialPQIndex:
         if self._closed:raise ValueError('index is closed')
         h,w,c=self.shape
         if not all(isinstance(v,(int,np.integer)) for v in (y0,x0,y1,x1)) or not (0<=y0<y1<=h and 0<=x0<x1<=w):raise ValueError("invalid ROI")
-        ids=(np.arange(y0,y1)[:,None]*w+np.arange(x0,x1)[None,:]).ravel()
-        rows=self.inverse[ids];codes=np.concatenate([self.prefix[rows],self.suffix[rows]],axis=1)
+        # Compute block-major layout directly, including ragged bottom/right
+        # blocks; ROI-only readers do not allocate full-scene index arrays.
+        b=self.codec.block_size
+        yy=np.arange(y0,y1,dtype=np.int64)[:,None];xx=np.arange(x0,x1,dtype=np.int64)[None,:]
+        by=yy//b;bx=xx//b
+        bh=np.minimum(b,h-by*b);bw=np.minimum(b,w-bx*b)
+        rows=(by*b*w+bx*b*bh+(yy%b)*bw+xx%b).ravel()
+        block_ids=np.broadcast_to(by*math.ceil(w/b)+bx,(y1-y0,x1-x0)).ravel()
+        codes=np.concatenate([self.prefix[rows],self.suffix[rows]],axis=1)
         if codes.max()>=self.codec.books.shape[1]:raise ValueError("invalid codeword")
         co=self.codec.books[np.arange(self.codec.groups)[None,:],codes].reshape(len(rows),-1).astype(np.float64)
-        z=self.anchors[self.block_ids[rows]].astype(np.float64)+co@self.codec.basis.astype(np.float64).T
+        z=self.anchors[block_ids].astype(np.float64)+co@self.codec.basis.astype(np.float64).T
         return (z/self.bounds[rows,0,None]).astype(np.float32).reshape(y1-y0,x1-x0,c)
     def search(self,query,k=10,*,mode="certified",candidate_budget=512):
         """Certified exact compressed-domain ranking, full reference or fixed-budget approximate."""
         if self._closed:raise ValueError('index is closed')
+        if self.roi_only:raise ValueError('ROI-only reader; open a search-enabled index')
         start=time.perf_counter();q=np.asarray(query,dtype=np.float64)
         if q.shape!=(self.shape[2],) or not np.isfinite(q).all() or not np.isfinite(np.linalg.norm(q)) or np.linalg.norm(q)<=1e-12:raise ValueError("invalid query")
         q=q/np.linalg.norm(q);n=len(self.prefix)
