@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — array ecosystem integration (research candidate)
+
+- Read-only normalized-embedding array protocol, standard Xarray backend entry point and Dask chunked computations with standalone or shared-dictionary paths.
+- ROI-only open avoids full-scene raster-order, inverse-order and block-id tables.
+- New real-library slicing, threading, serialization and optional integration tests; downstream Xarray/Dask cache-reuse benchmark against FP16 NPY and Zarr.
+- Neither third-party adoption nor raw-activation equivalence is implied.
+
 ## 0.2.1 — shared-dictionary collections (research candidate)
 
 - Lossless packing with one identical dictionary across multiple feature maps, collection CLI and integrity/parity tests.
