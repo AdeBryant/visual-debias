@@ -70,3 +70,145 @@ overhead is real. Do not use certified range access indiscriminately.
 and [frozen selection protocol](benchmarks/phase5-pets-plan.json).
 The two model weights, actual imagery, labels, trained dictionaries and feature
 arrays are **not** redistributed. See the [validation scripts](../scripts/validation_phase5/).
+
+### Additional near-matched-total-byte Faiss control
+
+The primary rank-matched global control was smaller. To avoid an unfair
+claim that spatial coding is more accurate at the **same storage**, we added
+one separate **storage-only rank determination after the primary results
+were frozen**. Global rank is the largest even rank predicted to fit the
+already measured spatial collection byte count, using only the number of
+tokens and exact per-code/group dictionary costs (reserve a few bytes for
+metadata). No test labels or quality metrics determine this rank. All four
+new global settings were evaluated once; prior frozen results remain unchanged.
+
+| Encoder/profile | Spatial actual bytes | Global actual bytes (rank) | mIoU spatial | mIoU global | Spatial minus global (pp; 95% breed bootstrap) |
+|---|---:|---:|---:|---:|---:|
+| DINOv2 quarter | 4,845,098 | 4,777,836 (110) | 97.022% | 96.862% | +0.160 [0.050,0.289] |
+| DINOv2 half | 8,728,181 | 8,660,844 (206) | 97.101% | 97.039% | +0.061 [-0.062,0.179] |
+| CLIP quarter | 2,877,911 | 2,876,612 (246) | 92.797% | 92.583% | +0.214 [-0.115,0.586] |
+| CLIP half | 5,057,024 | 5,055,428 (438) | 92.995% | 92.670% | +0.325 [0.058,0.610] |
+
+The near-rate global files use within 1.4% less storage than their spatial
+controls. The spatial numerical mIoU advantage is small in all four cases;
+two paired intervals include zero. At the same near-rate, **global preserves
+the original FP16 neighbor ranking better** in all four cases:
+DINOv2 quarter/half 85.27%/89.73% recall@10 vs spatial 84.05%/89.53%,
+CLIP quarter/half 83.58%/90.00% vs spatial 81.15%/87.91%. Spatial semantic
+P@10 remains slightly higher (85.68% vs 84.59%/85.14% for DINOv2,
+77.30%/77.09% vs 76.76%/76.69% for CLIP). This is useful evidence of a
+representation/task trade-off, not dominance across all metrics. The small
+map latency disadvantage documented above remains. It is not an independent
+new test set; it is an additional rate-only comparator on the same fixed
+cohort, transparently declared after the original test.
+
+[Near-rate data and paired image metrics](benchmarks/phase5-matched-pq.json).
+
+## Independent full ~9K large-image cache integration
+
+Four original phase-3 **training-only** LandCover.ai source images were used
+for calibration/classifier training (fixed central 2688×2688 crops):
+N-33-119-C-c-3-3, N-33-96-D-d-1-1, N-34-66-C-c-4-3 and M-33-32-B-b-4-4.
+Two full original source images from previously unused coarse map-sheet
+prefixes were selected before image/mask access:
+M-33-20-D-c-4-2 (9095×9636 px) and M-33-7-A-d-2-3 (9081×9711 px).
+All six source bounding boxes are non-overlapping in the shared projection.
+Data: [LandCover.ai v1](https://landcover.ai.linuxpolska.com/) research license
+(CC BY-NC-SA 4.0). DINOv2-S, non-overlapping 448px tiles, input-edge reflect
+padding, remove padding and incomplete trailing partial tokens; retain
+full valid native patch extent (9086×9632 and 9072×9702 px; 688×649 and
+693×648 tokens respectively). No test data is reused to calibrate. Training
+has all five label classes, although buildings are rare; the second test
+map has no water. Native token-majority labels, not per-pixel full-model
+segmentation. Frozen rank96, block16, 256 centroids, 8 iterations,
+3000 samples/map, seed20261227; exact same v0.3.0 Xarray/Dask downstream
+classifier and benchmark as in the smaller integration pilot.
+
+| Cache provider | Actual two-image storage | Mean accuracy | Mean mIoU | Mean of scene-median warm ROI | Full cached classifier, mean |
+|---|---:|---:|---:|---:|---:|
+| FP16 NPY | 687,802,624 B | 87.058% | 46.731% | 3.614 ms | 1.314 s |
+| FP16 Zarr Zstd | 633,283,071 B | 87.058% | 46.731% | 17.210 ms | 2.567 s |
+| SpatialPQ | 53,386,924 B | 87.127% | 46.815% | 9.428 ms | 4.136 s |
+
+Compression 12.88× vs actual NPY, 11.86× vs this lossless Zarr;
+mean mIoU +0.084 pp, accuracy +0.069 pp, prediction agreement 97.03% and
+mean ROI cosine 0.9722 relative to NPY. The first scene's rare-building
+IoU actually fell 13.67→12.25%, illustrating why mean accuracy alone cannot
+prove fidelity of rare classes. **No claim of SOTA segmentation** or statistical
+significance from two test scenes. The same fitted head has low absolute mIoU
+across independent land-cover scenes and a missing class in one target.
+The Zarr cache is lossless and has identical predictions. Spatial warm
+ROI time was 45.2% lower than this Zarr configuration but ~2.61× slower
+than raw NPY. Full classifier was ~3.15× slower than NPY and ~1.61× slower
+than Zarr; no universal task acceleration. Mean first open 6.45/5.75/58.60ms
+(NPY/Zarr/Spatial). Encoder runtime and index construction are separate.
+[Full cache measurements](benchmarks/phase5-large-cache.json),
+[frozen full-map plan](benchmarks/phase5-large-plan.json), 
+[aggregate source metadata](benchmarks/phase5-large-source-metadata.json).
+
+### Causal access test on the same exact compressed index
+
+This directly tests the benefit of selective suffix access, rather than
+comparing two different codecs. Both full ~9K maps above use the same stored
+SpatialPQ index, same per-scene query vectors and top10, same CPU code and
+numerical precision, alternated full/certified order. Up to four fixed raw
+query tokens per available class from the other held-out scene, 16 and 20
+queries respectively. Both modes are evaluated warm and with suffix-only
+Linux POSIX_FADV_DONTNEED and mmap MADV_DONTNEED before each access. Prefix
+remains as warm as practical. No global cache flush or elevated ability.
+
+The process's Linux `/proc/self/io` read_bytes counter is measured across
+each actual query. Warm trials returned zero physical-read counter increments;
+during cold-advised trials, **nonzero process storage-read accounting was
+observed**, independent of explicit file-API suffix byte counts. DONTNEED
+is advisory and the process counter is not an instrumented physical SSD
+or cloud network throughput measurement; do not extrapolate to all I/O
+systems. The full storage-index integrity check is separate. The first
+attempt terminated at a summary aggregation bug (text fields passed to
+mean); corrected only aggregation and output location, then reran identical
+queries/settings, using the result below. No change to model or test selection,
+and this is not a second independent cohort.
+
+| Mean of scene medians or scene means, indicated | Full compressed search | Certified selective, same code | Reduction |
+|---|---:|---:|---:|
+| Warm wall time (median) | 185.52 ms | 113.54 ms | 38.8% |
+| Cold-advised wall time (median) | 200.62 ms | 129.61 ms | 35.4% |
+| Returned suffix bytes (mean, both conditions) | 10,746,912 | 582,118 | 94.6% |
+| Cold-advised process read_bytes (mean) | 10,749,952 | 1,189,248 | 88.9% |
+
+Certified search made roughly 99 range requests per query on average versus one full read, so high-latency remote object storage may behave very differently; no network advantage has been demonstrated.
+
+Scene-level cold-advised wall medians 202.58→135.93 and
+198.66→123.29 ms. **All 72 ordered compressed Top10 comparisons**
+(36 distinct queries, two conditions each) matched exactly within the
+test tolerance, no discrepancies. Raw FP16 nearest top10 overlap is
+69.31% (mean of scenes); raw vs compressed semantic P@10 is 44.38% vs
+45.25%. Not original-FP16 exactness or universal semantic performance.
+Numerical stability of the certificate remains conditional on the chosen
+backend; these are CPU results.
+
+The three full-scene coordinate tables allocate 10,716,288 and 10,777,536
+bytes respectively, avoided by ROI-only readers. Separate warm-process
+RSS sampling of one fixed query per mode and scene had mixed peak-increment
+results (35.63→25.00 MB for the first scene; 10.47→18.14 MB for the second),
+so no universal peak-RAM reduction is claimed. Full vs certified search
+on the earlier tiny natural-image maps remained slower when selective,
+consistent with fixed overhead dominating at small scale.
+
+[Actual same-code query-level timings and counters](benchmarks/phase5-large-same-code.json).
+
+## Interpretation
+
+This extends the prior small-crop integration proof to independent
+whole-scene features, both DINOv2 and an independently contrastively trained
+CLIP encoder on natural images, and complements the previous DINOv3
+and VisA industrial results. It supports a specific use case: compact
+normalized dense feature storage with semantic quality near the raw
+features, and selective queries for large indices under practical I/O
+conditions. The benefit is **not** a faster full-map classifier or a
+strict advantage over ordinary PQ in original nearest-neighbor recall.
+Neither these experiments nor the Xarray/Dask adapter imply real external
+adoption. The evidence supports further research; independent reproduction,
+broader deployment and real domestic GPU validation remain important.
+
+[Reproduction commands and dependencies](../scripts/validation_phase5/README.md).
