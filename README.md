@@ -1,8 +1,21 @@
-# VisualDebias | 视觉基础模型空间去偏与切片一致性
+# VisualDebias | 高分辨率视觉特征引擎
 
 [![CPU package verification](https://github.com/AdeBryant/visual-debias/actions/workflows/ci.yml/badge.svg)](https://github.com/AdeBryant/visual-debias/actions/workflows/ci.yml)
 
-**v0.3.0 research candidate · Apache-2.0.** The original v0.1 core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
+**v0.4.0 research candidate · Apache-2.0.** The original v0.1 core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
+
+## New in v0.4.0: adaptive access and collection search (CPU)
+
+The same compressed format supports cost-based adaptive suffix range
+coalescing, exact-in-code-space global top-k across a collection, and
+budgeted batch suffix caching. On three independent full ~9K DINOv2
+scenes (**1.32M real feature tokens**) the shared collection is 12.96×
+smaller than FP16 NPY. Adaptive global search matches independent full
+compressed-domain rankings, with median 313.49 vs 495.84 ms on the
+local CPU test, but only a small improvement over independent certified
+search. Controlled loopback HTTP tests and a one-request full-read
+sensitivity comparison document when coalescing helps and when it does
+not. [API, complete experiments and limitations](docs/adaptive_search.md).
 
 ## Independent broader validation
 

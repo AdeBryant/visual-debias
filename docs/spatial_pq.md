@@ -129,7 +129,7 @@ visual-debias-pq roi collection --scene a --bounds 2 3 10 11 --output roi.npy
 visual-debias-pq search collection query.npy --scene b --k 10
 ```
 
-The legacy standalone index workflow is unchanged. Packing rejects different dictionary bytes and existing output paths. A collection does not implement a cross-scene global search or claim improved exact original-FP16 rankings.
+The legacy standalone index workflow is unchanged. Packing rejects different dictionary bytes and existing output paths. The original collection format only organizes per-scene indices; v0.4 adds the separate [CPU CollectionSearcher](adaptive_search.md) for global compressed-domain top-k. Neither claims exact original-FP16 rankings.
 
 ### Independent industrial anomaly detection pilot
 
