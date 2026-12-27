@@ -228,6 +228,76 @@ class AdaptiveSearcher:
             return AdaptiveResult(coordinates,scores,evaluated,rd.bytes,rd.requests,time.perf_counter()-start,route,self.profile.cost(rd.bytes,rd.requests))
 
 
+    def _resident_search(self,query,k,suffix):
+        """Exact compressed-domain search on a trusted already resident suffix."""
+        idx=self.index;n=len(idx.prefix);start=time.perf_counter()
+        if type(k)!=int or not 1<=k<=n:raise ValueError("invalid k")
+        full=idx.suffix.size<=self.profile.small_full_bytes
+        ps,upper,lut,den=_query_state(idx,query,need_upper=not full)
+        if full:rows=np.arange(n,dtype=np.int64);route="resident_full"
+        else:
+            seed,_=_top(ps,np.arange(n),min(n,max(k,100)),idx.order)
+            exact=ps[seed]+_lut_sum(suffix[seed],lut)/den[seed]
+            _,ss=_top(exact,seed,k,idx.order)
+            rows=np.flatnonzero(upper>=ss[-1]);route="resident_certified"
+            if len(rows)<k:raise RuntimeError("invalid certificate or index")
+        scores=ps[rows]+_lut_sum(suffix[rows],lut)/den[rows]
+        chosen,scores=_top(scores,rows,k,idx.order);ids=idx.order[chosen]
+        return AdaptiveResult(np.stack([ids//idx.shape[1],ids%idx.shape[1]],axis=1),scores,len(rows),0,0,time.perf_counter()-start,route,0.)
+
+    def search_batch(self,queries,k=10,*,cache_policy="adaptive"):
+        """Serial query batch; optional budgeted whole-suffix residency.
+
+        Adaptive policy starts with exact adaptive search and estimates
+        future I/O cost from completed queries only. When remaining predicted
+        cost exceeds 1.25× the one-time suffix pull cost, and at least two
+        queries remain, it caches the suffix if the explicit cache budget
+        can hold it. This is an amortization heuristic, not a guarantee for
+        changing workloads. Resident score evaluation still uses the certificate.
+        One-time cache transfer and CPU time are included in the batch result.
+        """
+        q=np.asarray(queries)
+        if q.ndim!=2 or len(q)<1 or q.shape[1]!=self.index.shape[2]:raise ValueError("expected nonempty N × C queries")
+        if cache_policy not in ("adaptive","never","always"):raise ValueError("invalid cache policy")
+        if self.index._closed or self.index.roi_only:raise ValueError("search-enabled open index required")
+        if type(k)!=int or not 1<=k<=len(self.index.prefix):raise ValueError("invalid k")
+        nbytes=int(self.index.suffix.size)
+        feasible=nbytes<=self.profile.cache_bytes
+        if cache_policy=="always" and not feasible:raise ValueError("suffix exceeds cache budget")
+        start=time.perf_counter();suffix=None;results=[];observed=[]
+        warm_bytes=warm_reads=0;warm_seconds=0.;cached_after=None
+        for i,query in enumerate(q):
+            # Cost measured/predicted from previous nonresident queries only.
+            remaining=len(q)-i
+            pull_cost=self.profile.cost(nbytes,math.ceil(nbytes/self.profile.max_request_bytes))
+            should=cache_policy=="always" or (cache_policy=="adaptive" and feasible and observed and remaining>=2 and remaining*np.mean(observed)>1.25*pull_cost)
+            if suffix is None and should:
+                t=time.perf_counter()
+                with _RangeReader(self.index,self.profile,self.read_at) as reader:
+                    suffix=reader.full();warm_bytes=reader.bytes;warm_reads=reader.requests
+                warm_seconds=time.perf_counter()-t;cached_after=i
+            if suffix is None:
+                r=self.search(query,k,mode="adaptive");observed.append(r.predicted_io_seconds)
+            else:r=self._resident_search(query,k,suffix)
+            results.append(r)
+        return BatchResult(tuple(results),sum(r.read_bytes for r in results)+warm_bytes,
+             sum(r.range_requests for r in results)+warm_reads,time.perf_counter()-start,
+             cached_after,warm_bytes,warm_reads,warm_seconds,cache_policy)
+
+
+@dataclass
+class BatchResult:
+    results: tuple
+    read_bytes: int
+    range_requests: int
+    elapsed_seconds: float
+    cached_after_queries: int|None
+    cache_load_bytes: int
+    cache_load_requests: int
+    cache_load_seconds: float
+    cache_policy: str
+
+
 @dataclass
 class CollectionResult:
     scenes: tuple
