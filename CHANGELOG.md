@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — adaptive and collection exact compressed-domain CPU search (research candidate)
+
+- Explicit serial-I/O profile, cost-aware coalesced range reads, small/full fallback, bounded per-query page cache and exact-scored global threshold across shared dictionaries.
+- Budgeted batch residency admission, CPU Python and CLI APIs with same compressed score and deterministic scene-name/raster ties. Existing index format and CUDA code unchanged.
+- Three independent full-scene DINOv2 feature maps, 1.32M real tokens; loopback HTTP controlled cost and batch experiments, negative cases retained. No broad ANN, production network or external adoption claim.
+
 ## 0.3.0 — array ecosystem integration (research candidate)
 
 - Read-only normalized-embedding array protocol, standard Xarray backend entry point and Dask chunked computations with standalone or shared-dictionary paths.
