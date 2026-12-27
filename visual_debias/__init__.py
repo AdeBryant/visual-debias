@@ -4,5 +4,6 @@ from .metrics import evaluate_ranked_matches
 from .spatial_pq import SpatialPQCodec, SpatialPQIndex, SearchResult
 
 from .spatial_pq_collection import SpatialPQCollection
+from .spatial_array import SpatialPQArray
 
-__all__ = ["Basis", "fit_blank_basis", "remove_subspace", "unit_rows", "evaluate_ranked_matches", "SpatialPQCodec", "SpatialPQIndex", "SearchResult", "SpatialPQCollection"]
+__all__ = ["Basis", "fit_blank_basis", "remove_subspace", "unit_rows", "evaluate_ranked_matches", "SpatialPQCodec", "SpatialPQIndex", "SearchResult", "SpatialPQCollection", "SpatialPQArray"]
