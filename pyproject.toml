@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "visual-debias"
-version = "0.2.1"
+version = "0.3.0"
 description = "Spatial calibration, stitching and compact randomly addressable visual feature indices"
 readme = "README.md"
 keywords = ["vision-foundation-models", "tiled-features", "position-calibration", "feature-retrieval"]
@@ -33,9 +33,14 @@ include = ["visual_debias*"]
 
 [project.optional-dependencies]
 tiles = ["scipy>=1.10"]
+arrays = ["dask[array]>=2024.5", "xarray>=2024.6"]
+array-benchmark = ["dask[array]>=2024.5", "xarray>=2024.6", "zarr>=3,<4", "scikit-learn>=1.4"]
 gpu = ["torch>=2.3"]
 experiments = ["scipy>=1.10", "Pillow>=9.1", "torch>=2.3", "opencv-python>=4.10", "scikit-learn>=1.4", "requests>=2.31"]
 
 [project.scripts]
 visual-debias = "visual_debias.cli:main"
 visual-debias-pq = "visual_debias.spatial_pq_cli:main"
+
+[project.entry-points."xarray.backends"]
+spatialpq = "visual_debias.xarray_backend:SpatialPQBackend"

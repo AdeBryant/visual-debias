@@ -2,7 +2,22 @@
 
 [![CPU package verification](https://github.com/AdeBryant/visual-debias/actions/workflows/ci.yml/badge.svg)](https://github.com/AdeBryant/visual-debias/actions/workflows/ci.yml)
 
-**v0.2.1 research candidate · Apache-2.0.** The original v0.1 core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
+**v0.3.0 research candidate · Apache-2.0.** The original v0.1 core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
+
+## New in v0.3.0: use SpatialPQ through standard array ecosystems
+
+SpatialPQ can now be read as a read-only lazy HWC array by **Xarray** and **Dask** without changing the application to a bespoke index API. An ROI-only reader computes block addresses without allocating three full-scene coordinate tables. This is explicitly a lossy *normalized embedding* cache, not a transparent replacement for arbitrary raw model activations or a lossless Zarr array.
+
+```bash
+python -m pip install ".[arrays]"
+```
+```python
+import xarray as xr
+with xr.open_dataset("scene_index", engine="spatialpq", chunks={"y":64, "x":64}) as ds:
+    crop = ds.embedding.isel(y=slice(100,132), x=slice(100,132)).compute()
+```
+
+A collection can be opened with `backend_kwargs={"scene":"a"}`. [Integration API, examples, benchmark and limitations](docs/array_integration.md). This is a tested integration with the third-party libraries, not a claim that external maintainers or production users have adopted this project.
 
 ## New in v0.2.0: SpatialPQ feature storage (research candidate)
 
