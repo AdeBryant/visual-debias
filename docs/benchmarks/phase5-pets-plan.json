@@ -1,0 +1,610 @@
+{
+  "source": "Oxford-IIIT Pet official CC BY-SA 4.0",
+  "selection": "official trainval/test per breed, fixed SHA256(20261227:name), first two, frozen before image/mask access",
+  "models": {
+    "dinov2": "facebook/dinov2-small@8c0210022ead0e9012784aecff426ff6613bf835",
+    "clip": "openai/clip-vit-base-patch32@4cc56155249b33c56cf4c00db1cb66c4462cd17a"
+  },
+  "preprocessing": "448x448 bicubic RGB; nearest mask; final patch tokens L2 normalized FP16; patch label foreground if >50% label1, background if >50% label2, else ignore; binary task",
+  "classifier": "one fixed LogisticRegression training-only, 128 per class per image max, seed20261227",
+  "codec_profiles": "quarter rank=C/4 and half C/2, fixed independent train-only 256 samples/map (or all if fewer); 256 centroids, eight Lloyd steps, block DINO16, CLIP8; global PCA-PQ Faiss 2D groups, same sampled train features and same rank; actual shared dictionary bytes",
+  "metrics": "macro foreground IoU, binary mIoU and FP16 prediction agreement, per-image bootstrap CI difference; 2 partner-breed queries/image (one each foreground/background where available), original-neighbor R10 and semantic P10 and exact same-code Top10; report rate/quality both profiles, no tuning",
+  "selected": {
+    "train": [
+      {
+        "name": "Abyssinian_196",
+        "breed": 1
+      },
+      {
+        "name": "Abyssinian_178",
+        "breed": 1
+      },
+      {
+        "name": "american_bulldog_134",
+        "breed": 2
+      },
+      {
+        "name": "american_bulldog_167",
+        "breed": 2
+      },
+      {
+        "name": "american_pit_bull_terrier_174",
+        "breed": 3
+      },
+      {
+        "name": "american_pit_bull_terrier_148",
+        "breed": 3
+      },
+      {
+        "name": "basset_hound_131",
+        "breed": 4
+      },
+      {
+        "name": "basset_hound_154",
+        "breed": 4
+      },
+      {
+        "name": "beagle_184",
+        "breed": 5
+      },
+      {
+        "name": "beagle_105",
+        "breed": 5
+      },
+      {
+        "name": "Bengal_147",
+        "breed": 6
+      },
+      {
+        "name": "Bengal_170",
+        "breed": 6
+      },
+      {
+        "name": "Birman_116",
+        "breed": 7
+      },
+      {
+        "name": "Birman_147",
+        "breed": 7
+      },
+      {
+        "name": "Bombay_181",
+        "breed": 8
+      },
+      {
+        "name": "Bombay_161",
+        "breed": 8
+      },
+      {
+        "name": "boxer_151",
+        "breed": 9
+      },
+      {
+        "name": "boxer_100",
+        "breed": 9
+      },
+      {
+        "name": "British_Shorthair_204",
+        "breed": 10
+      },
+      {
+        "name": "British_Shorthair_162",
+        "breed": 10
+      },
+      {
+        "name": "chihuahua_177",
+        "breed": 11
+      },
+      {
+        "name": "chihuahua_189",
+        "breed": 11
+      },
+      {
+        "name": "Egyptian_Mau_161",
+        "breed": 12
+      },
+      {
+        "name": "Egyptian_Mau_120",
+        "breed": 12
+      },
+      {
+        "name": "english_cocker_spaniel_136",
+        "breed": 13
+      },
+      {
+        "name": "english_cocker_spaniel_145",
+        "breed": 13
+      },
+      {
+        "name": "english_setter_106",
+        "breed": 14
+      },
+      {
+        "name": "english_setter_146",
+        "breed": 14
+      },
+      {
+        "name": "german_shorthaired_116",
+        "breed": 15
+      },
+      {
+        "name": "german_shorthaired_177",
+        "breed": 15
+      },
+      {
+        "name": "great_pyrenees_131",
+        "breed": 16
+      },
+      {
+        "name": "great_pyrenees_135",
+        "breed": 16
+      },
+      {
+        "name": "havanese_190",
+        "breed": 17
+      },
+      {
+        "name": "havanese_102",
+        "breed": 17
+      },
+      {
+        "name": "japanese_chin_160",
+        "breed": 18
+      },
+      {
+        "name": "japanese_chin_172",
+        "breed": 18
+      },
+      {
+        "name": "keeshond_120",
+        "breed": 19
+      },
+      {
+        "name": "keeshond_131",
+        "breed": 19
+      },
+      {
+        "name": "leonberger_141",
+        "breed": 20
+      },
+      {
+        "name": "leonberger_139",
+        "breed": 20
+      },
+      {
+        "name": "Maine_Coon_110",
+        "breed": 21
+      },
+      {
+        "name": "Maine_Coon_104",
+        "breed": 21
+      },
+      {
+        "name": "miniature_pinscher_188",
+        "breed": 22
+      },
+      {
+        "name": "miniature_pinscher_109",
+        "breed": 22
+      },
+      {
+        "name": "newfoundland_181",
+        "breed": 23
+      },
+      {
+        "name": "newfoundland_150",
+        "breed": 23
+      },
+      {
+        "name": "Persian_19",
+        "breed": 24
+      },
+      {
+        "name": "Persian_170",
+        "breed": 24
+      },
+      {
+        "name": "pomeranian_153",
+        "breed": 25
+      },
+      {
+        "name": "pomeranian_136",
+        "breed": 25
+      },
+      {
+        "name": "pug_190",
+        "breed": 26
+      },
+      {
+        "name": "pug_183",
+        "breed": 26
+      },
+      {
+        "name": "Ragdoll_202",
+        "breed": 27
+      },
+      {
+        "name": "Ragdoll_190",
+        "breed": 27
+      },
+      {
+        "name": "Russian_Blue_140",
+        "breed": 28
+      },
+      {
+        "name": "Russian_Blue_109",
+        "breed": 28
+      },
+      {
+        "name": "saint_bernard_104",
+        "breed": 29
+      },
+      {
+        "name": "saint_bernard_163",
+        "breed": 29
+      },
+      {
+        "name": "samoyed_175",
+        "breed": 30
+      },
+      {
+        "name": "samoyed_151",
+        "breed": 30
+      },
+      {
+        "name": "scottish_terrier_110",
+        "breed": 31
+      },
+      {
+        "name": "scottish_terrier_116",
+        "breed": 31
+      },
+      {
+        "name": "shiba_inu_162",
+        "breed": 32
+      },
+      {
+        "name": "shiba_inu_140",
+        "breed": 32
+      },
+      {
+        "name": "Siamese_138",
+        "breed": 33
+      },
+      {
+        "name": "Siamese_199",
+        "breed": 33
+      },
+      {
+        "name": "Sphynx_116",
+        "breed": 34
+      },
+      {
+        "name": "Sphynx_151",
+        "breed": 34
+      },
+      {
+        "name": "staffordshire_bull_terrier_133",
+        "breed": 35
+      },
+      {
+        "name": "staffordshire_bull_terrier_100",
+        "breed": 35
+      },
+      {
+        "name": "wheaten_terrier_131",
+        "breed": 36
+      },
+      {
+        "name": "wheaten_terrier_146",
+        "breed": 36
+      },
+      {
+        "name": "yorkshire_terrier_115",
+        "breed": 37
+      },
+      {
+        "name": "yorkshire_terrier_177",
+        "breed": 37
+      }
+    ],
+    "test": [
+      {
+        "name": "Abyssinian_47",
+        "breed": 1
+      },
+      {
+        "name": "Abyssinian_36",
+        "breed": 1
+      },
+      {
+        "name": "american_bulldog_224",
+        "breed": 2
+      },
+      {
+        "name": "american_bulldog_31",
+        "breed": 2
+      },
+      {
+        "name": "american_pit_bull_terrier_26",
+        "breed": 3
+      },
+      {
+        "name": "american_pit_bull_terrier_27",
+        "breed": 3
+      },
+      {
+        "name": "basset_hound_84",
+        "breed": 4
+      },
+      {
+        "name": "basset_hound_195",
+        "breed": 4
+      },
+      {
+        "name": "beagle_61",
+        "breed": 5
+      },
+      {
+        "name": "beagle_97",
+        "breed": 5
+      },
+      {
+        "name": "Bengal_90",
+        "breed": 6
+      },
+      {
+        "name": "Bengal_21",
+        "breed": 6
+      },
+      {
+        "name": "Birman_26",
+        "breed": 7
+      },
+      {
+        "name": "Birman_4",
+        "breed": 7
+      },
+      {
+        "name": "Bombay_34",
+        "breed": 8
+      },
+      {
+        "name": "Bombay_8",
+        "breed": 8
+      },
+      {
+        "name": "boxer_197",
+        "breed": 9
+      },
+      {
+        "name": "boxer_71",
+        "breed": 9
+      },
+      {
+        "name": "British_Shorthair_239",
+        "breed": 10
+      },
+      {
+        "name": "British_Shorthair_271",
+        "breed": 10
+      },
+      {
+        "name": "chihuahua_70",
+        "breed": 11
+      },
+      {
+        "name": "chihuahua_39",
+        "breed": 11
+      },
+      {
+        "name": "Egyptian_Mau_75",
+        "breed": 12
+      },
+      {
+        "name": "Egyptian_Mau_209",
+        "breed": 12
+      },
+      {
+        "name": "english_cocker_spaniel_71",
+        "breed": 13
+      },
+      {
+        "name": "english_cocker_spaniel_35",
+        "breed": 13
+      },
+      {
+        "name": "english_setter_74",
+        "breed": 14
+      },
+      {
+        "name": "english_setter_96",
+        "breed": 14
+      },
+      {
+        "name": "german_shorthaired_2",
+        "breed": 15
+      },
+      {
+        "name": "german_shorthaired_64",
+        "breed": 15
+      },
+      {
+        "name": "great_pyrenees_94",
+        "breed": 16
+      },
+      {
+        "name": "great_pyrenees_70",
+        "breed": 16
+      },
+      {
+        "name": "havanese_60",
+        "breed": 17
+      },
+      {
+        "name": "havanese_34",
+        "breed": 17
+      },
+      {
+        "name": "japanese_chin_42",
+        "breed": 18
+      },
+      {
+        "name": "japanese_chin_49",
+        "breed": 18
+      },
+      {
+        "name": "keeshond_89",
+        "breed": 19
+      },
+      {
+        "name": "keeshond_79",
+        "breed": 19
+      },
+      {
+        "name": "leonberger_39",
+        "breed": 20
+      },
+      {
+        "name": "leonberger_96",
+        "breed": 20
+      },
+      {
+        "name": "Maine_Coon_50",
+        "breed": 21
+      },
+      {
+        "name": "Maine_Coon_253",
+        "breed": 21
+      },
+      {
+        "name": "miniature_pinscher_194",
+        "breed": 22
+      },
+      {
+        "name": "miniature_pinscher_30",
+        "breed": 22
+      },
+      {
+        "name": "newfoundland_54",
+        "breed": 23
+      },
+      {
+        "name": "newfoundland_66",
+        "breed": 23
+      },
+      {
+        "name": "Persian_78",
+        "breed": 24
+      },
+      {
+        "name": "Persian_264",
+        "breed": 24
+      },
+      {
+        "name": "pomeranian_23",
+        "breed": 25
+      },
+      {
+        "name": "pomeranian_60",
+        "breed": 25
+      },
+      {
+        "name": "pug_193",
+        "breed": 26
+      },
+      {
+        "name": "pug_78",
+        "breed": 26
+      },
+      {
+        "name": "Ragdoll_85",
+        "breed": 27
+      },
+      {
+        "name": "Ragdoll_8",
+        "breed": 27
+      },
+      {
+        "name": "Russian_Blue_72",
+        "breed": 28
+      },
+      {
+        "name": "Russian_Blue_33",
+        "breed": 28
+      },
+      {
+        "name": "saint_bernard_31",
+        "breed": 29
+      },
+      {
+        "name": "saint_bernard_69",
+        "breed": 29
+      },
+      {
+        "name": "samoyed_39",
+        "breed": 30
+      },
+      {
+        "name": "samoyed_6",
+        "breed": 30
+      },
+      {
+        "name": "scottish_terrier_60",
+        "breed": 31
+      },
+      {
+        "name": "scottish_terrier_79",
+        "breed": 31
+      },
+      {
+        "name": "shiba_inu_95",
+        "breed": 32
+      },
+      {
+        "name": "shiba_inu_32",
+        "breed": 32
+      },
+      {
+        "name": "Siamese_74",
+        "breed": 33
+      },
+      {
+        "name": "Siamese_56",
+        "breed": 33
+      },
+      {
+        "name": "Sphynx_8",
+        "breed": 34
+      },
+      {
+        "name": "Sphynx_98",
+        "breed": 34
+      },
+      {
+        "name": "staffordshire_bull_terrier_41",
+        "breed": 35
+      },
+      {
+        "name": "staffordshire_bull_terrier_65",
+        "breed": 35
+      },
+      {
+        "name": "wheaten_terrier_53",
+        "breed": 36
+      },
+      {
+        "name": "wheaten_terrier_94",
+        "breed": 36
+      },
+      {
+        "name": "yorkshire_terrier_33",
+        "breed": 37
+      },
+      {
+        "name": "yorkshire_terrier_93",
+        "breed": 37
+      }
+    ]
+  }
+}
