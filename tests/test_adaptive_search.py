@@ -53,6 +53,27 @@ class TestAdaptive(unittest.TestCase):
                 rows=np.array([0,820,821,822,900,100,1024,3000,0])
                 np.testing.assert_array_equal(r.rows(rows),idx.suffix[rows])
             with self.assertRaises(IOError):AdaptiveSearcher(idx,profile,read_at=lambda o,n:b'').search(self.x[0,0])
+    def test_resident_batch_exact_and_real_transfer_accounting(self):
+        with SpatialPQIndex.open(self.root/"a") as idx:
+            profile=IOProfile(.003,1e6,cache_bytes=64*PAGE,small_full_bytes=0)
+            source=(idx.path/"suffix.npy").read_bytes()
+            physical=[]
+            def read(o,n):
+                physical.append(n);return source[o:o+n]
+            queries=self.x.reshape(-1,24)[::400]
+            eng=AdaptiveSearcher(idx,profile,read_at=read)
+            for mode in ("never","always","adaptive"):
+                physical.clear();r=eng.search_batch(queries,cache_policy=mode)
+                self.assertEqual(sum(physical),r.read_bytes)
+                self.assertEqual(len(physical),r.range_requests)
+                if mode=="always":self.assertEqual(r.cached_after_queries,0);self.assertEqual(r.cache_load_bytes,idx.suffix.size)
+                if mode=="never":self.assertIsNone(r.cached_after_queries)
+                for q,z in zip(queries,r.results):
+                    ref=idx.search(q,mode="full")
+                    np.testing.assert_array_equal(ref.coordinates,z.coordinates)
+                    np.testing.assert_allclose(ref.scores,z.scores,rtol=0,atol=1e-12)
+            with self.assertRaises(ValueError):
+                AdaptiveSearcher(idx,IOProfile(cache_bytes=2*PAGE)).search_batch(queries,cache_policy="always")
     def test_cli(self):
         coll=SpatialPQCollection.pack({"a":self.root/"a","b":self.root/"b"},self.root/"cli-packed")
         qpath=self.root/"q.npy";np.save(qpath,self.x[0,0])
@@ -68,6 +89,10 @@ class TestAdaptive(unittest.TestCase):
         self.assertEqual(r["scenes"],v["scenes"])
         self.assertEqual(r["coordinates_yx"],v["coordinates_yx"])
         np.testing.assert_allclose(r["scores"],v["scores"],atol=1e-12)
+        qp=self.root/"qs.npy";np.save(qp,np.stack([self.x[0,0],self.x[1,1]]))
+        batch=run("search-batch",self.root/"a",qp,"--cache-policy","always")
+        self.assertEqual(batch["cached_after_queries"],0)
+        self.assertEqual(batch["results"][0]["coordinates_yx"],ref["coordinates_yx"])
     def test_global_prune_exact_and_ties(self):
         coll=SpatialPQCollection.pack({'c':self.root/'c','b':self.root/'b','a':self.root/'a','tie':self.root/'a'},self.root/'packed')
         profile=IOProfile(.001,1e7,max_request_bytes=3*PAGE,cache_bytes=8*PAGE,small_full_bytes=0)
