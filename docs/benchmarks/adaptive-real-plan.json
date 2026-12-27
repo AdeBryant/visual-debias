@@ -1,0 +1,15 @@
+{
+  "source": "https://landcover.ai.linuxpolska.com/download/landcover.ai.v1.zip",
+  "train": [
+    "N-33-119-C-c-3-3",
+    "N-33-96-D-d-1-1",
+    "N-34-66-C-c-4-3",
+    "M-33-32-B-b-4-4"
+  ],
+  "test": [
+    "M-34-56-A-b-1-4",
+    "M-34-6-A-d-2-2",
+    "N-33-139-D-c-1-3"
+  ],
+  "why": "four original phase3 train-only sources (not previous test) rather than phase4 crops lacking class1. Three new test sheet prefixes for collection access validation, fixed before access. Train centered2688px; test full native complete patch extent, reflect pad to tile448 then discard padded tokens. No content-based replacements. Same DINOv2-S 448 tiles patch14 normalized FP16. Fixed rank96 B16,256 PQ centroids,8iter,3000 samples/map; same-code adaptive and collection query; profiles separate from test labels; no test tuning."
+}
