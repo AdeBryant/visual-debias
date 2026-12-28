@@ -11,3 +11,7 @@ __all__ = ["Basis", "fit_blank_basis", "remove_subspace", "unit_rows", "evaluate
 
 from .raw_feature import RawFeatureArray, RawSearchResult, write_raw_features, open_feature_array
 __all__ += ["RawFeatureArray", "RawSearchResult", "write_raw_features", "open_feature_array"]
+
+from .feature_rows import FeatureRowBatch
+__all__ += ["FeatureRowBatch"]
+
