@@ -9,6 +9,10 @@
 
 [RawFeatureArray](docs/raw_feature.md) complements normalized SpatialPQ with immutable group-affine INT4/INT8 **raw** visual features, exact valid-cell masks and optional physical coordinates. It supports memory-mapped ROI reads, NumPy/Xarray/Dask, and bounded exact reconstructed-space search. The [Phase 8 evaluation](docs/phase8_validation.md) reports real upstream μSAM and Slideflow workloads, same-code Zarr controls, rare decoder deviations, and the limits of both original-neighbor fidelity and retrieval speed. This is not a universal codec, and no external adoption is claimed.
 
+## Common feature rows and real AnomalyDINO validation
+
+Both raw and normalized immutable feature arrays expose `iter_rows` for bounded row-major decoded batches with grid coordinates, preserving sparse validity and each representation. A tested CPU Faiss example ingests a persisted bank without changing the upstream search. On an independent 64-image VisA PCB1 subset in the actual WACV AnomalyDINO detector, frozen INT4 stored 69.4% fewer bank bytes than FP16 Zarr with similar downstream quality; query latency was not improved, and false-positive/negative composition changed. [Phase 10 API, reproducibility, results and limits](docs/phase10_anomalydino.md). [Phase 9 exact-original refinement negative result](docs/phase9_exact_refinement.md).
+
 ## New in v0.4.0: adaptive access and collection search (CPU)
 
 The same compressed format supports cost-based adaptive suffix range

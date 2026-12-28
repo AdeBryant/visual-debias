@@ -112,8 +112,37 @@ class SpatialPQArray:
             axes=tuple(i for i,(_,integer) in enumerate(dims) if integer)
             return np.squeeze(v,axis=axes) if axes else v
 
+    def iter_rows(self, *, chunk_rows=4096):
+        """Yield decoded grid rows in row-major order without a full map read.
+
+        Each batch contains at most chunk_rows vectors and integer grid
+        positions. SpatialPQ values retain their normalized representation.
+        """
+        from .feature_rows import FeatureRowBatch, _chunk_limit
+        chunk_rows = _chunk_limit(chunk_rows)
+        with self._lock:
+            if self._index is None:
+                raise ValueError("array is closed")
+        h, w, c = self.shape
+        if w <= chunk_rows:
+            step = max(1, chunk_rows // w)
+            for y0 in range(0, h, step):
+                y1 = min(h, y0 + step)
+                arr = self[y0:y1, :, :].reshape(-1, c)
+                flat = np.arange(y0 * w, y1 * w, dtype=np.int64)
+                yield FeatureRowBatch(np.stack((flat // w, flat % w), axis=1), arr)
+        else:
+            for y in range(h):
+                for x0 in range(0, w, chunk_rows):
+                    x1 = min(w, x0 + chunk_rows)
+                    arr = self[y, x0:x1, :].reshape(-1, c)
+                    coords = np.stack((np.full(x1-x0, y, dtype=np.int64),
+                                       np.arange(x0, x1, dtype=np.int64)), axis=1)
+                    yield FeatureRowBatch(coords, arr)
+
     def as_dask(self, *, chunks=None):
         """Build a standard Dask array; explicit .compute() loads requested data."""
         import dask.array as da
         return da.from_array(self,chunks=self.chunks if chunks is None else chunks,
                              fancy=False,asarray=True,meta=np.empty((0,0,0),dtype=self.dtype))
+
