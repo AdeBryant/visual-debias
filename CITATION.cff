@@ -4,7 +4,7 @@ title: "VisualDebias: Spatial Feature Storage and Adaptive Retrieval for High-Re
 authors:
   - name: "VisualDebias contributors"
 type: software
-version: 0.4.0
+version: 0.5.0
 repository-code: "https://github.com/AdeBryant/visual-debias"
 license: Apache-2.0
 keywords:

@@ -1,5 +1,13 @@
 # Changelog
 
+
+## 0.5.0 — 2026-12-28
+
+- Add immutable raw INT4/INT8 feature array storage with native sparse masks, optional coordinates, and raw feature magnitude preservation.
+- Expose shared array opening, NumPy basic indexing, Xarray `rawfeature` and Dask integration; retain existing normalized SpatialPQ format/API.
+- Add bounded-memory exact reconstructed cosine/negative squared L2 search, integrity checks and tests.
+- Document frozen Phase 8 real upstream evaluations, including strong equivalent-code Zarr comparison and limitations. Conventional group-affine quantization is used rather than claiming a novel codec.
+
 ## 0.4.0 — adaptive and collection exact compressed-domain CPU search (research candidate)
 
 - Explicit serial-I/O profile, cost-aware coalesced range reads, small/full fallback, bounded per-query page cache and exact-scored global threshold across shared dictionaries.

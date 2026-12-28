@@ -54,3 +54,7 @@ Both public checkpoint digests and pinned author MIT source verified, strict pre
 ### Real cached-tile resource and seed evidence
 
 [Real four-crop memory benchmark](docs/real_mosaic_resource_2026-12-25.md) uses fresh Windows processes, equal-format NPY writes, three alternating runs: 337.07→119.82 MiB peak working set (−64.45%), 0.308→0.260s load/aggregate/write, exact array and coverage parity. Actual DINOv3 cached tiles; no encoder/fit timing or independent accuracy claim. Four-platform [updated CI](https://github.com/AdeBryant/visual-debias/actions/runs/51783835686) passed. [Current seed-project readiness matrix](docs/seed_readiness_2026-12-25.md) distinguishes confirmed public source and technical merits from missing actual external adoption, formal release and domestic hardware. Finish version and clean distribution review and realistic application package; do not represent this as already award-ready at key-project level.
+
+## 2026-12-28 / Phase 8
+
+The storage scope now includes explicit raw/sparse feature arrays as a second representation, not a claim that normalized PQ can substitute for arbitrary activations. See [frozen validation](docs/phase8_validation.md) and [raw API](docs/raw_feature.md). Prior failures remain recorded. Independent external adoption and actual domestic-accelerator validation are still open. Strong controls show why conventional scalar quantization and raw mmap should not be conflated with a novel algorithm or universal speedup.

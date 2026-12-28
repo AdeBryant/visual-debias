@@ -1,0 +1,758 @@
+{
+  "date": "2026-12-28",
+  "hardware": "Windows RTX 4080 SUPER; torch 2.6.0+cu124; Python 3.12.4",
+  "stage7_reference": "docs/third_party_probes.md",
+  "dev": {
+    "sam": {
+      "fp16": {
+        "bytes": 16029510,
+        "candidate_changes": 0,
+        "disappeared": 0,
+        "median_iou": 1,
+        "min_iou": 0.9990049751243781,
+        "n_clicks": 90,
+        "nonempty": 30,
+        "p05_iou": 1,
+        "p95_ms": 13.410934999410529
+      },
+      "native": {
+        "bytes": 33781005,
+        "p95_ms": 12.95442999999068
+      },
+      "profiles": {
+        "adaptive": {
+          "bytes": 10220362,
+          "candidate_changes": 0,
+          "compression_vs_fp16_zarr": 1.5683896519516627,
+          "compression_vs_native": 3.3052650189885644,
+          "disappeared": 0,
+          "gate": true,
+          "median_iou": 1,
+          "min_iou": 0.987279843444227,
+          "n_clicks": 90,
+          "nonempty": 30,
+          "p05_iou": 0.9953808613746502,
+          "p95_ms": 12.515415000143548,
+          "rel_l2_median": 0.007620819145813584,
+          "rel_l2_p95": 0.008345578238368035
+        },
+        "int4": {
+          "bytes": 5314908,
+          "candidate_changes": 9,
+          "compression_vs_fp16_zarr": 3.015952486853959,
+          "compression_vs_native": 6.355896470832609,
+          "disappeared": 0,
+          "gate": false,
+          "median_iou": 0.9784663865546218,
+          "min_iou": 0.1649782923299566,
+          "n_clicks": 90,
+          "nonempty": 30,
+          "p05_iou": 0.2784303466789828,
+          "p95_ms": 12.186790000305336,
+          "rel_l2_median": 0.13006702065467834,
+          "rel_l2_p95": 0.14373245984315872
+        },
+        "int8": {
+          "bytes": 10033513,
+          "candidate_changes": 0,
+          "compression_vs_fp16_zarr": 1.597596973263502,
+          "compression_vs_native": 3.366817285232002,
+          "disappeared": 0,
+          "gate": true,
+          "median_iou": 1,
+          "min_iou": 0.987279843444227,
+          "n_clicks": 90,
+          "nonempty": 30,
+          "p05_iou": 0.9953808613746502,
+          "p95_ms": 12.221735000730405,
+          "rel_l2_median": 0.007620819145813584,
+          "rel_l2_p95": 0.008345578238368035
+        },
+        "residual4": {
+          "bytes": 6202084,
+          "candidate_changes": 11,
+          "compression_vs_fp16_zarr": 2.5845361010911816,
+          "compression_vs_native": 5.446718393365843,
+          "disappeared": 0,
+          "gate": false,
+          "median_iou": 0.9712079114669179,
+          "min_iou": 0.1661807580174927,
+          "n_clicks": 90,
+          "nonempty": 30,
+          "p05_iou": 0.27877514633042,
+          "p95_ms": 13.006460000360676,
+          "rel_l2_median": 0.12387735396623611,
+          "rel_l2_p95": 0.13743683621287345
+        }
+      }
+    },
+    "slideflow": {
+      "fp16_zarr_bytes": 6200633,
+      "fp16_zarr_roi_p95_ms": 2.711124999314052,
+      "n_queries": 32,
+      "native": {
+        "auroc": 0.7968032365571787,
+        "balanced_accuracy": 0.5712321688138703,
+        "n": 3065,
+        "positive": 123
+      },
+      "native_semantic_p10": 0.515625,
+      "profiles": {
+        "adaptive": {
+          "bytes": 5914783,
+          "compression_vs_fp16_zarr": 1.048328062077679,
+          "gate": false,
+          "metric": {
+            "auroc": 0.7975963478193585,
+            "balanced_accuracy": 0.5752972094642769,
+            "n": 3065,
+            "positive": 123
+          },
+          "mode_stats": {
+            "int8": {
+              "p95_rel_l2": 0.005759986583143473,
+              "rows": 1863
+            },
+            "residual4": {
+              "p95_rel_l2": 0.0376628115773201,
+              "rows": 1282
+            }
+          },
+          "original_r10": 0.98125,
+          "paired_fp16_zarr_roi_p95_ms": 2.6545199998508906,
+          "raw_pred_agreement": 0.9977161500815661,
+          "rel_l2_median": 0.005506529938429594,
+          "rel_l2_p95": 0.034731149673461914,
+          "resident_recon_brute_p95_ms": 0.4715399995802727,
+          "roi_p95_ms": 0.21394500090536894,
+          "semantic_p10": 0.515625
+        },
+        "int4": {
+          "bytes": 3744217,
+          "compression_vs_fp16_zarr": 1.656055992481205,
+          "gate": true,
+          "metric": {
+            "auroc": 0.7918787617515877,
+            "balanced_accuracy": 0.5839371480050627,
+            "n": 3065,
+            "positive": 123
+          },
+          "mode_stats": {
+            "int4": {
+              "p95_rel_l2": 0.08196170628070831,
+              "rows": 3145
+            }
+          },
+          "original_r10": 0.9437499999999999,
+          "paired_fp16_zarr_roi_p95_ms": 2.6805900010003825,
+          "raw_pred_agreement": 0.9830342577487765,
+          "rel_l2_median": 0.06152568385004997,
+          "rel_l2_p95": 0.08196170628070831,
+          "resident_recon_brute_p95_ms": 0.5030400001487578,
+          "roi_p95_ms": 0.15565500007141958,
+          "semantic_p10": 0.515625
+        },
+        "int8": {
+          "bytes": 6964698,
+          "compression_vs_fp16_zarr": 0.8902945971239529,
+          "gate": false,
+          "metric": {
+            "auroc": 0.7973006582547132,
+            "balanced_accuracy": 0.5712321688138703,
+            "n": 3065,
+            "positive": 123
+          },
+          "mode_stats": {
+            "int8": {
+              "p95_rel_l2": 0.005649305414408445,
+              "rows": 3145
+            }
+          },
+          "original_r10": 0.996875,
+          "paired_fp16_zarr_roi_p95_ms": 2.739509999901202,
+          "raw_pred_agreement": 0.999347471451876,
+          "rel_l2_median": 0.004573985002934933,
+          "rel_l2_p95": 0.005649305414408445,
+          "resident_recon_brute_p95_ms": 0.49476500007585855,
+          "roi_p95_ms": 0.10020499985330386,
+          "semantic_p10": 0.515625
+        },
+        "residual4": {
+          "bytes": 4348328,
+          "compression_vs_fp16_zarr": 1.4259809747562742,
+          "gate": true,
+          "metric": {
+            "auroc": 0.7915443838326893,
+            "balanced_accuracy": 0.5839371480050627,
+            "n": 3065,
+            "positive": 123
+          },
+          "mode_stats": {
+            "residual4": {
+              "p95_rel_l2": 0.07395100593566895,
+              "rows": 3145
+            }
+          },
+          "original_r10": 0.95,
+          "paired_fp16_zarr_roi_p95_ms": 2.5589650004803843,
+          "raw_pred_agreement": 0.9862969004893964,
+          "rel_l2_median": 0.049321264028549194,
+          "rel_l2_p95": 0.07395100593566895,
+          "resident_recon_brute_p95_ms": 0.433790000352019,
+          "roi_p95_ms": 0.17090499977712167,
+          "semantic_p10": 0.515625
+        }
+      }
+    }
+  },
+  "heldout_sam": {
+    "prototype_stats": {
+      "fp16": {
+        "bytes": 239367514,
+        "disappeared": 0,
+        "median_iou": 1,
+        "min_iou": 0.8735440931780366,
+        "n_nonempty": 434,
+        "p05_iou": 0.9989509506751171,
+        "p95_ms": 14.407309999478457,
+        "switch": 1
+      },
+      "int8_zarr": {
+        "bytes": 132012632,
+        "disappeared": 0,
+        "median_iou": 0.9991067989260677,
+        "min_iou": 0.6525974025974026,
+        "n_nonempty": 434,
+        "p05_iou": 0.9915106615798658,
+        "p95_ms": 20.67847999942387,
+        "switch": 6
+      },
+      "native": {
+        "bytes": 505787002,
+        "p95_ms": 15.86777999982587
+      },
+      "row": {
+        "bytes": 150502677,
+        "disappeared": 0,
+        "gate": true,
+        "median_iou": 0.9991067989260677,
+        "min_iou": 0.6525974025974026,
+        "n_nonempty": 434,
+        "p05_iou": 0.9915106615798658,
+        "p95_ms": 14.097884999046073,
+        "switch": 6
+      }
+    },
+    "production_stats": {
+      "fp16": {
+        "bytes": 239367514,
+        "disappeared": 0,
+        "median_iou": 1,
+        "min_iou": 0.8735440931780366,
+        "nonempty": 434,
+        "p05_iou": 0.9989509506751171,
+        "p95_ms": 14.362780000647033,
+        "switch": 1
+      },
+      "native": {
+        "bytes": 505787002,
+        "p95_ms": 15.177170000060867
+      },
+      "raw_api": {
+        "bytes": 150554670,
+        "disappeared": 0,
+        "gate": true,
+        "median_iou": 0.9991067989260677,
+        "min_iou": 0.6525974025974026,
+        "nonempty": 434,
+        "p05_iou": 0.9915106615798658,
+        "p95_ms": 14.336214999730144,
+        "switch": 6
+      }
+    },
+    "n_images": 15,
+    "exact_prototype_reconstruction_tiles": 135
+  },
+  "heldout_wsi": {
+    "initial_labeled_gate": {
+      "test_046": {
+        "counts": [
+          1291,
+          0
+        ],
+        "gate": false,
+        "reason": "missing one annotated class after native extraction"
+      },
+      "test_065": {
+        "counts": [
+          3854,
+          0
+        ],
+        "gate": false,
+        "reason": "missing one annotated class after native extraction"
+      }
+    },
+    "supplement_rule": "first two by original TIFF bytes, official test XML positive area >=30 * 565^2, excluded prior two, TIFF<=2GB; no feature metrics used",
+    "supplement_selection": [
+      {
+        "name": "test_079",
+        "key": "CAMELYON16/images/test_079.tif",
+        "xml": "CAMELYON16/annotations/test_079.xml",
+        "bytes": 1025423882,
+        "annotation_area": 9694574.059200328,
+        "tile_equivalents": 30.369094084737497,
+        "md5": "8b52248458df7d839c5af18044c5ff54"
+      },
+      {
+        "name": "test_001",
+        "key": "CAMELYON16/images/test_001.tif",
+        "xml": "CAMELYON16/annotations/test_001.xml",
+        "bytes": 1142160268,
+        "annotation_area": 99563792.55453207,
+        "tile_equivalents": 311.8922156927937,
+        "md5": "8473a1429d4502c30ec1f47f9420144c"
+      }
+    ],
+    "supplement_labeled_gate": {
+      "test_001": {
+        "bytes": {
+          "fp16_sparse": 10013007,
+          "fp16_zarr": 6020648,
+          "int4_zarr": 1383221,
+          "row": 2935239
+        },
+        "fp16": {
+          "auroc": 0.9631156930126001,
+          "balanced_accuracy": 0.8516895761741123,
+          "n": 2418,
+          "positive": 90
+        },
+        "gate": true,
+        "int4": {
+          "auroc": 0.9596076746849942,
+          "balanced_accuracy": 0.861512027491409,
+          "n": 2418,
+          "positive": 90
+        },
+        "n_queries": 32,
+        "native": {
+          "auroc": 0.9631013745704466,
+          "balanced_accuracy": 0.8516895761741123,
+          "n": 2418,
+          "positive": 90
+        },
+        "native_meta": {
+          "annotation_sha256": "b487308cb057d064891d082a3f088aa0a7cc260a95e9879c141bf8244ff29e67",
+          "dimensions": [
+            86016,
+            89600
+          ],
+          "excluded": 21586,
+          "extract_ms": 5386.457900000096,
+          "full_extract_px": 565,
+          "grid_shape": [
+            158,
+            152,
+            2048
+          ],
+          "groups": {
+            "Tumor": 30
+          },
+          "image_sha256": "eda774b4f9f44eba0aead16a5fdf27a9452b7769f569b553d330ff7fc6719f0e",
+          "label_counts": {
+            "0": 2328,
+            "1": 90,
+            "-1": 21598
+          },
+          "mpp": 0.226321,
+          "name": "test_001",
+          "native_coord_convention": "grid[y,x], center(x,y) level0",
+          "native_level0": true,
+          "openslide_dimensions": [
+            86016,
+            89600
+          ],
+          "openslide_mpp_x": 0.226321,
+          "openslide_mpp_y": 0.22631600000000002,
+          "requested_qc_tiles": 2430,
+          "slideflow": "3.0.2",
+          "slideflow_commit": "c596d2cf1bc1a22784ab77df4b506273c4c0684b",
+          "tile_prefilter_disabled": true,
+          "tile_px": 256,
+          "tile_um": 128,
+          "torch": "2.6.0+cu124",
+          "torchvision": "0.21.0+cu124",
+          "valid": 2430
+        },
+        "native_p10": 0.85625,
+        "original_r10": 0.978125,
+        "p10": 0.85625,
+        "raw_pred_agreement": 0.9950372208436724,
+        "roi_p95_ms": {
+          "fp16_zarr": 2.7576949997637707,
+          "fp32_npy": 0.014889999783918027,
+          "int4_zarr": 8.256084999993618,
+          "row": 0.15189500009000767
+        }
+      },
+      "test_079": {
+        "counts": [
+          1860,
+          0
+        ],
+        "gate": false,
+        "reason": "missing one annotated class after native extraction"
+      }
+    },
+    "native_metadata": {
+      "test_065": {
+        "annotation_sha256": "1f56d40b61f8c1443470eb26b1b6de4702aa72f5397143aaac563a9b8de74bbf",
+        "dimensions": [
+          77824,
+          53760
+        ],
+        "excluded": 9161,
+        "extract_ms": 6012.711599998511,
+        "full_extract_px": 565,
+        "grid_shape": [
+          95,
+          137,
+          2048
+        ],
+        "groups": {
+          "Tumor": 6
+        },
+        "image_sha256": "a5335d5a9de6237d2f16f29cdcc1e2dc7d84dc6eaf45af32ea222703a1fd024f",
+        "label_counts": {
+          "0": 3854,
+          "1": 0,
+          "-1": 9161
+        },
+        "mpp": 0.226321,
+        "name": "test_065",
+        "native_coord_convention": "grid[y,x], center(x,y) level0",
+        "native_level0": true,
+        "openslide_dimensions": [
+          77824,
+          53760
+        ],
+        "openslide_mpp_x": 0.226321,
+        "openslide_mpp_y": 0.22631600000000002,
+        "requested_qc_tiles": 3854,
+        "slideflow": "3.0.2",
+        "slideflow_commit": "c596d2cf1bc1a22784ab77df4b506273c4c0684b",
+        "tile_prefilter_disabled": true,
+        "tile_px": 256,
+        "tile_um": 128,
+        "torch": "2.6.0+cu124",
+        "torchvision": "0.21.0+cu124",
+        "valid": 3854
+      },
+      "test_046": {
+        "annotation_sha256": "3fde819e738fc94817b776bac20f1ac8e645e0c6687992a05d9df6fba7241aa4",
+        "dimensions": [
+          61440,
+          89600
+        ],
+        "excluded": 15773,
+        "extract_ms": 3403.4059999994497,
+        "full_extract_px": 565,
+        "grid_shape": [
+          158,
+          108,
+          2048
+        ],
+        "groups": {
+          "Tumor": 4
+        },
+        "image_sha256": "d41d8be5aeabf882af62cfd8b54be98b021f275a38c33725e32690ae2945a789",
+        "label_counts": {
+          "0": 1291,
+          "1": 0,
+          "-1": 15773
+        },
+        "mpp": 0.226321,
+        "name": "test_046",
+        "native_coord_convention": "grid[y,x], center(x,y) level0",
+        "native_level0": true,
+        "openslide_dimensions": [
+          61440,
+          89600
+        ],
+        "openslide_mpp_x": 0.226321,
+        "openslide_mpp_y": 0.22631600000000002,
+        "requested_qc_tiles": 1291,
+        "slideflow": "3.0.2",
+        "slideflow_commit": "c596d2cf1bc1a22784ab77df4b506273c4c0684b",
+        "tile_prefilter_disabled": true,
+        "tile_px": 256,
+        "tile_um": 128,
+        "torch": "2.6.0+cu124",
+        "torchvision": "0.21.0+cu124",
+        "valid": 1291
+      },
+      "test_079": {
+        "annotation_sha256": "6b5d3a5ba56d7ca57d3199fafbad68f72dc02414fa408c5701a12a90aa96ea6d",
+        "dimensions": [
+          102400,
+          86016
+        ],
+        "excluded": 25652,
+        "extract_ms": 5012.199900000269,
+        "full_extract_px": 565,
+        "grid_shape": [
+          152,
+          181,
+          2048
+        ],
+        "groups": {
+          "Tumor": 14
+        },
+        "image_sha256": "d4b1741592dcd9ae2998ea389ab54f3b7328dab7938e47b50cb2ce7fcfdc989f",
+        "label_counts": {
+          "0": 1860,
+          "1": 0,
+          "-1": 25652
+        },
+        "mpp": 0.226321,
+        "name": "test_079",
+        "native_coord_convention": "grid[y,x], center(x,y) level0",
+        "native_level0": true,
+        "openslide_dimensions": [
+          102400,
+          86016
+        ],
+        "openslide_mpp_x": 0.226321,
+        "openslide_mpp_y": 0.22631600000000002,
+        "requested_qc_tiles": 1860,
+        "slideflow": "3.0.2",
+        "slideflow_commit": "c596d2cf1bc1a22784ab77df4b506273c4c0684b",
+        "tile_prefilter_disabled": true,
+        "tile_px": 256,
+        "tile_um": 128,
+        "torch": "2.6.0+cu124",
+        "torchvision": "0.21.0+cu124",
+        "valid": 1860
+      },
+      "test_001": {
+        "annotation_sha256": "b487308cb057d064891d082a3f088aa0a7cc260a95e9879c141bf8244ff29e67",
+        "dimensions": [
+          86016,
+          89600
+        ],
+        "excluded": 21586,
+        "extract_ms": 5386.457900000096,
+        "full_extract_px": 565,
+        "grid_shape": [
+          158,
+          152,
+          2048
+        ],
+        "groups": {
+          "Tumor": 30
+        },
+        "image_sha256": "eda774b4f9f44eba0aead16a5fdf27a9452b7769f569b553d330ff7fc6719f0e",
+        "label_counts": {
+          "0": 2328,
+          "1": 90,
+          "-1": 21598
+        },
+        "mpp": 0.226321,
+        "name": "test_001",
+        "native_coord_convention": "grid[y,x], center(x,y) level0",
+        "native_level0": true,
+        "openslide_dimensions": [
+          86016,
+          89600
+        ],
+        "openslide_mpp_x": 0.226321,
+        "openslide_mpp_y": 0.22631600000000002,
+        "requested_qc_tiles": 2430,
+        "slideflow": "3.0.2",
+        "slideflow_commit": "c596d2cf1bc1a22784ab77df4b506273c4c0684b",
+        "tile_prefilter_disabled": true,
+        "tile_px": 256,
+        "tile_um": 128,
+        "torch": "2.6.0+cu124",
+        "torchvision": "0.21.0+cu124",
+        "valid": 2430
+      }
+    },
+    "production_all_valid": {
+      "test_001": {
+        "all_valid_original_r10": 0.9781249999999999,
+        "all_valid_original_top10_shortlist_coverage": {
+          "10": 0.9781249999999999,
+          "20": 1,
+          "50": 1,
+          "100": 1
+        },
+        "bounded_reconstructed_scan_p95_ms": 24.980739999409707,
+        "exact_prototype_parity": true,
+        "fixed_head": {
+          "native": {
+            "auroc": 0.9631013745704466,
+            "balanced_accuracy": 0.8516895761741123,
+            "n": 2418,
+            "positive": 90
+          },
+          "stored": {
+            "auroc": 0.9596076746849942,
+            "balanced_accuracy": 0.861512027491409,
+            "n": 2418,
+            "positive": 90
+          }
+        },
+        "fp16_zarr_bytes": 6020648,
+        "raw_api_bytes": 2945914,
+        "real_grid_shape": [
+          158,
+          152,
+          2048
+        ],
+        "reconstructed_scan_exact_queries": 32,
+        "roi_p95_ms": {
+          "fp16_zarr": 2.749844999925699,
+          "fp32_npy": 0.04338500111771282,
+          "production": 0.12422499903550488
+        },
+        "valid_cells": 2430
+      },
+      "test_046": {
+        "all_valid_original_r10": 0.971875,
+        "all_valid_original_top10_shortlist_coverage": {
+          "10": 0.971875,
+          "20": 1,
+          "50": 1,
+          "100": 1
+        },
+        "bounded_reconstructed_scan_p95_ms": 13.810245000149735,
+        "exact_prototype_parity": null,
+        "fixed_head": null,
+        "fp16_zarr_bytes": 2587577,
+        "raw_api_bytes": 1583196,
+        "real_grid_shape": [
+          158,
+          108,
+          2048
+        ],
+        "reconstructed_scan_exact_queries": 32,
+        "roi_p95_ms": {
+          "fp16_zarr": 2.7624300004390534,
+          "fp32_npy": 0.047460001042054493,
+          "production": 0.12827500013372625
+        },
+        "valid_cells": 1291
+      },
+      "test_065": {
+        "all_valid_original_r10": 0.98125,
+        "all_valid_original_top10_shortlist_coverage": {
+          "10": 0.98125,
+          "20": 1,
+          "50": 1,
+          "100": 1
+        },
+        "bounded_reconstructed_scan_p95_ms": 41.257150000183174,
+        "exact_prototype_parity": null,
+        "fixed_head": null,
+        "fp16_zarr_bytes": 7520783,
+        "raw_api_bytes": 4570837,
+        "real_grid_shape": [
+          95,
+          137,
+          2048
+        ],
+        "reconstructed_scan_exact_queries": 32,
+        "roi_p95_ms": {
+          "fp16_zarr": 2.844420000019454,
+          "fp32_npy": 0.04730499958895961,
+          "production": 0.13420000113910646
+        },
+        "valid_cells": 3854
+      },
+      "test_079": {
+        "all_valid_original_r10": 0.965625,
+        "all_valid_original_top10_shortlist_coverage": {
+          "10": 0.965625,
+          "20": 1,
+          "50": 1,
+          "100": 1
+        },
+        "bounded_reconstructed_scan_p95_ms": 19.985379999343422,
+        "exact_prototype_parity": null,
+        "fixed_head": null,
+        "fp16_zarr_bytes": 3770190,
+        "raw_api_bytes": 2291859,
+        "real_grid_shape": [
+          152,
+          181,
+          2048
+        ],
+        "reconstructed_scan_exact_queries": 32,
+        "roi_p95_ms": {
+          "fp16_zarr": 2.855925000494608,
+          "fp32_npy": 0.04330500005380599,
+          "production": 0.12373000026855151
+        },
+        "valid_cells": 1860
+      },
+      "tumor_084": {
+        "all_valid_original_r10": 0.9437499999999999,
+        "all_valid_original_top10_shortlist_coverage": {
+          "10": 0.9437499999999999,
+          "20": 1,
+          "50": 1,
+          "100": 1
+        },
+        "bounded_reconstructed_scan_p95_ms": 32.370314999843686,
+        "exact_prototype_parity": true,
+        "fixed_head": {
+          "native": {
+            "auroc": 0.7968032365571787,
+            "balanced_accuracy": 0.5712321688138703,
+            "n": 3065,
+            "positive": 123
+          },
+          "stored": {
+            "auroc": 0.7918787617515877,
+            "balanced_accuracy": 0.5839371480050627,
+            "n": 3065,
+            "positive": 123
+          }
+        },
+        "fp16_zarr_bytes": 6200633,
+        "raw_api_bytes": 3757752,
+        "real_grid_shape": [
+          152,
+          115,
+          2048
+        ],
+        "reconstructed_scan_exact_queries": 32,
+        "roi_p95_ms": {
+          "fp16_zarr": 2.833595000720379,
+          "fp32_npy": 0.04260500045347725,
+          "production": 0.1319050007623445
+        },
+        "valid_cells": 3145
+      }
+    }
+  },
+  "dev_refinement": {
+    "dev_scene": "tumor_084",
+    "gallery": "all QC-valid native tiles, no labels needed",
+    "n": 3145,
+    "queries": 32,
+    "bounded_match_count": 32,
+    "candidate_n_median": 149.5,
+    "candidate_n_p95": 326.09999999999997,
+    "candidate_n_max": 395,
+    "top20_empirical_coverage": 1,
+    "radius_bytes_per_row": 4,
+    "radius_median": 0.06140265241365297,
+    "note": "Original FP32 archive is assumed available. Candidate count only, not storage or latency win. Original archive bytes and I/O would need charging for any deployment claim. No test-set reuse for refinement tuning."
+  },
+  "release_tests": {
+    "windows_local_total": 88,
+    "windows_local_passed": 88
+  }
+}
