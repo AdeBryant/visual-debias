@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0rc1 — 2026-12-28 (research release candidate)
+
+- Shared bounded feature-row interfaces; tested real AnomalyDINO reference bank ingress and negative original-exact refinement result.
+- Real 1.36M-feature and physical repeated/perturbed 10M stress validation with FP16 Zarr, NPY and native Faiss SQ8; retain failed INT4 recall gate and adverse memory/latency outcomes.
+- Optional `RawFeatureArray.iter_torch_rows`: packed INT4/8 codes transferred before device-side raw reconstruction; bitwise CPU/CUDA parity in real and synthetic tests; existing raw, normalized, Xarray and CPU search semantics unchanged.
+- First-use synthetic sparse feature walkthrough and current bilingual documentation. NVIDIA verified; MetaX and independent external adoption not verified.
+
 
 ## 0.5.0 — 2026-12-28
 
@@ -48,9 +55,7 @@
   automatic-retrieval, arbitrary overlap, or other backbone-family advantage.
 - Development and negative results retained; third-party assets excluded.
 
-See [ROADMAP](ROADMAP.md) for laboratory and release-readiness gates. Version
-0.1.0 is the package metadata version; a GitHub release/tag or package-index
-publication is not implied.
+See [ROADMAP](ROADMAP.md) for laboratory and release-readiness gates. The versions below are historical research candidates; package metadata versions do not imply a tag or package-index publication.
 
 ### 2026-12-25 candidate updates
 - Added explicit native-pixel top-left crop and optional Boolean token-canvas mask to DINOv3 adapter, shared preflight/extraction geometry, metadata and regression tests. Verified real 27-crop field and end-to-end local CLI smoke test.

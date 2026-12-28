@@ -44,6 +44,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Verify registered Xarray backend
         run: python -c "import xarray as xr; assert {'spatialpq','rawfeature'} <= set(xr.backends.list_engines()); print(xr.backends.list_engines()['rawfeature'])"
+      - name: Raw feature quickstart with registered Xarray backend
+        run: python examples/raw_feature_quickstart.py --arrays
       - name: Check syntax of optional research scripts
         run: python -m compileall -q visual_debias scripts
       - name: Synthetic demo

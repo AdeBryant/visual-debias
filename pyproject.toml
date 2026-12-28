@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "visual-debias"
-version = "0.5.0"
-description = "Spatial calibration and compact randomly addressable normalized or raw visual feature stores"
+version = "0.6.0rc1"
+description = "Spatial visual feature engine: calibration, compact raw or normalized feature arrays, and bounded device ingestion"
 readme = "README.md"
 keywords = ["vision-foundation-models", "tiled-features", "position-calibration", "feature-retrieval"]
 classifiers = [
