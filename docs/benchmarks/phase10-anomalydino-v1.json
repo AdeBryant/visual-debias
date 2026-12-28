@@ -1,0 +1,520 @@
+{
+  "persist-dev.json": {
+    "dataset": "VisA candle dev (Phase3 previously used)",
+    "bank": {
+      "native_bank_sha256": "d949e5eb6eccd001f6c34e3e1ffbe3e7448bbcdafac4f3ba0a348ceeeef7e891",
+      "shape": [
+        17920,
+        384
+      ],
+      "metric": "L2_normalized",
+      "upstream": "dd35b0f1f6ff6146d196fe4efd3457a58ebcb1e0"
+    },
+    "n_ref_images": 16,
+    "test_n": 48,
+    "cal_n": 16,
+    "numeric_zero_mask_check": "all native patch counts match nonzero maps, paired original distances parity",
+    "variants": {
+      "fp32-npy": {
+        "bytes": 27525657,
+        "open_plus_faiss_add_ms": {
+          "p50": 7.020299999567214,
+          "p95": 7.698739998158999
+        },
+        "bank_in_memory_fp32_bytes": 27525120,
+        "faiss_index_vector_payload_bytes": 27525120,
+        "batch_ms": {
+          "p50": 18.009800000072573,
+          "p95": 20.365965000382857
+        },
+        "patch_abs_error": {
+          "p50": 0,
+          "p95": 0
+        },
+        "image_abs_error": {
+          "p50": 0,
+          "p95": 0
+        },
+        "neighbor_agreement": 1,
+        "image_auc": 0.9722222222222223,
+        "image_ap": 0.9676243792162404,
+        "patch_ap": 0.5627711945852891,
+        "patch_auc": 0.9521231586089077,
+        "native_threshold": 0.1932213231921196,
+        "false_pos": 1,
+        "false_neg": 11,
+        "gate_pass": false
+      },
+      "fp32-zarr": {
+        "bytes": 24737103,
+        "open_plus_faiss_add_ms": {
+          "p50": 32.441499999549706,
+          "p95": 33.82601999765029
+        },
+        "bank_in_memory_fp32_bytes": 27525120,
+        "faiss_index_vector_payload_bytes": 27525120,
+        "batch_ms": {
+          "p50": 17.935250001755776,
+          "p95": 20.0614149991452
+        },
+        "patch_abs_error": {
+          "p50": 0,
+          "p95": 0
+        },
+        "image_abs_error": {
+          "p50": 0,
+          "p95": 0
+        },
+        "neighbor_agreement": 1,
+        "image_auc": 0.9722222222222223,
+        "image_ap": 0.9676243792162404,
+        "patch_ap": 0.5627711945852891,
+        "patch_auc": 0.9521231586089077,
+        "native_threshold": 0.1932213231921196,
+        "false_pos": 1,
+        "false_neg": 11,
+        "gate_pass": false
+      },
+      "fp16-zarr": {
+        "bytes": 12666291,
+        "open_plus_faiss_add_ms": {
+          "p50": 41.90620000008494,
+          "p95": 45.04802000083146
+        },
+        "bank_in_memory_fp32_bytes": 27525120,
+        "faiss_index_vector_payload_bytes": 27525120,
+        "batch_ms": {
+          "p50": 18.39749999999185,
+          "p95": 20.802264999474573
+        },
+        "patch_abs_error": {
+          "p50": 0.0000019073486328125,
+          "p95": 0.000006377696990966797
+        },
+        "image_abs_error": {
+          "p50": 0.0000019818544387817383,
+          "p95": 0.000005965341221181306
+        },
+        "neighbor_agreement": 0.9996552648714904,
+        "image_auc": 0.9722222222222223,
+        "image_ap": 0.9676243792162404,
+        "patch_ap": 0.5627726141992806,
+        "patch_auc": 0.9521221797042223,
+        "native_threshold": 0.1932213231921196,
+        "false_pos": 1,
+        "false_neg": 11,
+        "gate_pass": false
+      },
+      "int8": {
+        "bytes": 7313174,
+        "open_plus_faiss_add_ms": {
+          "p50": 32.93879999910132,
+          "p95": 33.71964000252774
+        },
+        "bank_in_memory_fp32_bytes": 27525120,
+        "faiss_index_vector_payload_bytes": 27525120,
+        "batch_ms": {
+          "p50": 18.278199999258504,
+          "p95": 20.345600000473496
+        },
+        "patch_abs_error": {
+          "p50": 0.000050902366638183594,
+          "p95": 0.00016685423906892538
+        },
+        "image_abs_error": {
+          "p50": 0.00004727732051502259,
+          "p95": 0.000145190954208374
+        },
+        "neighbor_agreement": 0.9924541310759566,
+        "image_auc": 0.9722222222222223,
+        "image_ap": 0.9676243792162404,
+        "patch_ap": 0.5632241462731011,
+        "patch_auc": 0.9521187127501274,
+        "native_threshold": 0.1932213231921196,
+        "false_pos": 1,
+        "false_neg": 11,
+        "gate_pass": true
+      },
+      "int8-same-code-zarr": {
+        "bytes": 6965435,
+        "open_plus_faiss_add_ms": {
+          "p50": 85.9506999986479,
+          "p95": 87.1019600010186
+        },
+        "bank_in_memory_fp32_bytes": 27525120,
+        "faiss_index_vector_payload_bytes": 27525120,
+        "batch_ms": {
+          "p50": 18.1603000000905,
+          "p95": 22.22673000087525
+        },
+        "patch_abs_error": {
+          "p50": 0.000050902366638183594,
+          "p95": 0.00016685423906892538
+        },
+        "image_abs_error": {
+          "p50": 0.00004727732051502259,
+          "p95": 0.000145190954208374
+        },
+        "neighbor_agreement": 0.9924541310759566,
+        "image_auc": 0.9722222222222223,
+        "image_ap": 0.9676243792162404,
+        "patch_ap": 0.5632241462731011,
+        "patch_auc": 0.9521187127501274,
+        "native_threshold": 0.1932213231921196,
+        "false_pos": 1,
+        "false_neg": 11,
+        "gate_pass": true
+      },
+      "int4": {
+        "bytes": 3872534,
+        "open_plus_faiss_add_ms": {
+          "p50": 35.52789999957895,
+          "p95": 36.98030000086874
+        },
+        "bank_in_memory_fp32_bytes": 27525120,
+        "faiss_index_vector_payload_bytes": 27525120,
+        "batch_ms": {
+          "p50": 18.06679999754124,
+          "p95": 20.306535001509474
+        },
+        "patch_abs_error": {
+          "p50": 0.0044113993644714355,
+          "p95": 0.006741170771420002
+        },
+        "image_abs_error": {
+          "p50": 0.004020354964516373,
+          "p95": 0.005755232680927627
+        },
+        "neighbor_agreement": 0.873712031255985,
+        "image_auc": 0.9704861111111112,
+        "image_ap": 0.9661500202418815,
+        "patch_ap": 0.5612776619291183,
+        "patch_auc": 0.9513576551447681,
+        "native_threshold": 0.1932213231921196,
+        "false_pos": 1,
+        "false_neg": 9,
+        "gate_pass": true
+      },
+      "int4-same-code-zarr": {
+        "bytes": 3522554,
+        "open_plus_faiss_add_ms": {
+          "p50": 88.77860000211513,
+          "p95": 90.956620000361
+        },
+        "bank_in_memory_fp32_bytes": 27525120,
+        "faiss_index_vector_payload_bytes": 27525120,
+        "batch_ms": {
+          "p50": 17.712450000544777,
+          "p95": 20.973670000603306
+        },
+        "patch_abs_error": {
+          "p50": 0.0044113993644714355,
+          "p95": 0.006741170771420002
+        },
+        "image_abs_error": {
+          "p50": 0.004020354964516373,
+          "p95": 0.005755232680927627
+        },
+        "neighbor_agreement": 0.873712031255985,
+        "image_auc": 0.9704861111111112,
+        "image_ap": 0.9661500202418815,
+        "patch_ap": 0.5612776619291183,
+        "patch_auc": 0.9513576551447681,
+        "native_threshold": 0.1932213231921196,
+        "false_pos": 1,
+        "false_neg": 9,
+        "gate_pass": true
+      }
+    },
+    "scope": "Actual upstream model extraction and detector were executed first; paired replay uses unchanged native Faiss batch, mean_top1p, exact same query maps and masks. Patch-grid GT from area-positive resized true masks, not official full-resolution segmentation metric. Bank reopen times warm, not feature encoder speed. All reconstructed baselines materialize bank FP32 and Faiss copy; no live memory reduction claim."
+  },
+  "persist-heldout.json": {
+    "dataset": "VisA PCB1 frozen independent category subset",
+    "bank": {
+      "native_bank_sha256": "5534a54af47268f4960e4b055db71f8167311fe54128ddd729107567bf506394",
+      "shape": [
+        20992,
+        384
+      ],
+      "metric": "L2_normalized",
+      "upstream": "dd35b0f1f6ff6146d196fe4efd3457a58ebcb1e0"
+    },
+    "n_ref_images": 16,
+    "test_n": 64,
+    "cal_n": 16,
+    "numeric_zero_mask_check": "all native patch counts match nonzero maps, paired original distances parity",
+    "variants": {
+      "fp32-npy": {
+        "bytes": 32244249,
+        "open_plus_faiss_add_ms": {
+          "p50": 7.923000001028413,
+          "p95": 8.584359999076696
+        },
+        "bank_in_memory_fp32_bytes": 32243712,
+        "faiss_index_vector_payload_bytes": 32243712,
+        "batch_ms": {
+          "p50": 18.976899998961017,
+          "p95": 21.01894000061293
+        },
+        "patch_abs_error": {
+          "p50": 0,
+          "p95": 0
+        },
+        "image_abs_error": {
+          "p50": 0,
+          "p95": 0
+        },
+        "neighbor_agreement": 1,
+        "image_auc": 0.94140625,
+        "image_ap": 0.9486692103063763,
+        "patch_ap": 0.47232660389107217,
+        "patch_auc": 0.9545247217312136,
+        "native_threshold": 0.13204666628287387,
+        "false_pos": 6,
+        "false_neg": 4,
+        "gate_pass": false
+      },
+      "fp32-zarr": {
+        "bytes": 28858099,
+        "open_plus_faiss_add_ms": {
+          "p50": 37.77930000069318,
+          "p95": 38.733959998353384
+        },
+        "bank_in_memory_fp32_bytes": 32243712,
+        "faiss_index_vector_payload_bytes": 32243712,
+        "batch_ms": {
+          "p50": 19.226099999286816,
+          "p95": 21.953534999011026
+        },
+        "patch_abs_error": {
+          "p50": 0,
+          "p95": 0
+        },
+        "image_abs_error": {
+          "p50": 0,
+          "p95": 0
+        },
+        "neighbor_agreement": 1,
+        "image_auc": 0.94140625,
+        "image_ap": 0.9486692103063763,
+        "patch_ap": 0.47232660389107217,
+        "patch_auc": 0.9545247217312136,
+        "native_threshold": 0.13204666628287387,
+        "false_pos": 6,
+        "false_neg": 4,
+        "gate_pass": false
+      },
+      "fp16-zarr": {
+        "bytes": 14838700,
+        "open_plus_faiss_add_ms": {
+          "p50": 49.179300000105286,
+          "p95": 50.2453199995216
+        },
+        "bank_in_memory_fp32_bytes": 32243712,
+        "faiss_index_vector_payload_bytes": 32243712,
+        "batch_ms": {
+          "p50": 19.23269999861077,
+          "p95": 21.52939000079641
+        },
+        "patch_abs_error": {
+          "p50": 0.0000018477439880371094,
+          "p95": 0.0000059604644775390625
+        },
+        "image_abs_error": {
+          "p50": 0.0000011531206277753947,
+          "p95": 0.000004334060045373123
+        },
+        "neighbor_agreement": 0.9996502051070054,
+        "image_auc": 0.94140625,
+        "image_ap": 0.9486692103063763,
+        "patch_ap": 0.4723257564585538,
+        "patch_auc": 0.9545241422786075,
+        "native_threshold": 0.13204666628287387,
+        "false_pos": 6,
+        "false_neg": 4,
+        "gate_pass": false
+      },
+      "int4": {
+        "bytes": 4536086,
+        "open_plus_faiss_add_ms": {
+          "p50": 39.86540000187233,
+          "p95": 40.40291999845067
+        },
+        "bank_in_memory_fp32_bytes": 32243712,
+        "faiss_index_vector_payload_bytes": 32243712,
+        "batch_ms": {
+          "p50": 20.273900001484435,
+          "p95": 24.047590000373017
+        },
+        "patch_abs_error": {
+          "p50": 0.0041124820709228516,
+          "p95": 0.006250184960663319
+        },
+        "image_abs_error": {
+          "p50": 0.003750068637040943,
+          "p95": 0.004937523603439334
+        },
+        "neighbor_agreement": 0.8976690940312272,
+        "image_auc": 0.9423828125,
+        "image_ap": 0.9496795099157174,
+        "patch_ap": 0.4718100284839721,
+        "patch_auc": 0.9544717597630291,
+        "native_threshold": 0.13204666628287387,
+        "false_pos": 8,
+        "false_neg": 2,
+        "gate_pass": true
+      },
+      "int4-same-code-zarr": {
+        "bytes": 4128527,
+        "open_plus_faiss_add_ms": {
+          "p50": 103.5024999982852,
+          "p95": 105.49983999881078
+        },
+        "bank_in_memory_fp32_bytes": 32243712,
+        "faiss_index_vector_payload_bytes": 32243712,
+        "batch_ms": {
+          "p50": 19.253849997767247,
+          "p95": 23.969479998777388
+        },
+        "patch_abs_error": {
+          "p50": 0.0041124820709228516,
+          "p95": 0.006250184960663319
+        },
+        "image_abs_error": {
+          "p50": 0.003750068637040943,
+          "p95": 0.004937523603439334
+        },
+        "neighbor_agreement": 0.8976690940312272,
+        "image_auc": 0.9423828125,
+        "image_ap": 0.9496795099157174,
+        "patch_ap": 0.4718100284839721,
+        "patch_auc": 0.9544717597630291,
+        "native_threshold": 0.13204666628287387,
+        "false_pos": 8,
+        "false_neg": 2,
+        "gate_pass": true
+      }
+    },
+    "scope": "Actual upstream model extraction and detector were executed first; paired replay uses unchanged native Faiss batch, mean_top1p, exact same query maps and masks. Patch-grid GT from area-positive resized true masks, not official full-resolution segmentation metric. Bank reopen times warm, not feature encoder speed. All reconstructed baselines materialize bank FP32 and Faiss copy; no live memory reduction claim."
+  },
+  "bridge-check.json": {
+    "dev": {
+      "bank_rows": 17920,
+      "feature_dim": 384,
+      "variants": {
+        "128": {
+          "queries_exact_to_same_code_monolithic": 64,
+          "maximum_decoded_batch_payload_bytes": 196608,
+          "reopen_plus_add_ms": 34.246700000949204
+        },
+        "512": {
+          "queries_exact_to_same_code_monolithic": 64,
+          "maximum_decoded_batch_payload_bytes": 786432,
+          "reopen_plus_add_ms": 49.5723000021826
+        },
+        "4096": {
+          "queries_exact_to_same_code_monolithic": 64,
+          "maximum_decoded_batch_payload_bytes": 6291456,
+          "reopen_plus_add_ms": 38.55870000188588
+        }
+      }
+    },
+    "holdout": {
+      "bank_rows": 20992,
+      "feature_dim": 384,
+      "variants": {
+        "128": {
+          "queries_exact_to_same_code_monolithic": 80,
+          "maximum_decoded_batch_payload_bytes": 196608,
+          "reopen_plus_add_ms": 38.06299999996554
+        },
+        "512": {
+          "queries_exact_to_same_code_monolithic": 80,
+          "maximum_decoded_batch_payload_bytes": 786432,
+          "reopen_plus_add_ms": 53.200499998638406
+        },
+        "4096": {
+          "queries_exact_to_same_code_monolithic": 80,
+          "maximum_decoded_batch_payload_bytes": 6291456,
+          "reopen_plus_add_ms": 45.57109999950626
+        }
+      }
+    },
+    "raw_l2_fixture": "preserves raw decoded amplitude exactly"
+  },
+  "real-row-regression.json": {
+    "sam_tiles": 135,
+    "sam_paired_clicks": 15,
+    "wsi": {
+      "tumor_084": {
+        "rows": 3145,
+        "exact_reconstructed_rankings": 32,
+        "fixed_head": {
+          "native": {
+            "balanced_accuracy": 0.5712321688138703,
+            "auroc": 0.7968032365571787,
+            "n": 3065,
+            "positive": 123
+          },
+          "row_api": {
+            "balanced_accuracy": 0.5839371480050627,
+            "auroc": 0.7918787617515877,
+            "n": 3065,
+            "positive": 123
+          }
+        }
+      },
+      "test_001": {
+        "rows": 2430,
+        "exact_reconstructed_rankings": 32,
+        "fixed_head": {
+          "native": {
+            "balanced_accuracy": 0.8516895761741123,
+            "auroc": 0.9631013745704466,
+            "n": 2418,
+            "positive": 90
+          },
+          "row_api": {
+            "balanced_accuracy": 0.861512027491409,
+            "auroc": 0.9596076746849942,
+            "n": 2418,
+            "positive": 90
+          }
+        }
+      },
+      "test_046": {
+        "rows": 1291,
+        "exact_reconstructed_rankings": 32
+      },
+      "test_065": {
+        "rows": 3854,
+        "exact_reconstructed_rankings": 32
+      },
+      "test_079": {
+        "rows": 1860,
+        "exact_reconstructed_rankings": 32
+      }
+    }
+  },
+  "frozen-holdout-profile.json": {
+    "profile": "RawFeatureArray INT4 group64, exact row order, renormalize after reopen before unchanged Faiss FlatL2",
+    "dev_sha256": "a2b0e87afc809d57c5b5d125e104ed0e59cb06a05363dcdc3b4667d6aa959a5a",
+    "split_plan_sha256": "4e347d9be805f2b49560189da8d3aad5b6077b095a92cda4126b994821911fa9",
+    "holdout": "pcb1 fixed 16 reference /16 calibration/32 normal test/32 anomaly test",
+    "selection": "smallest passing product profile; same-code Zarr comparison retained; no INT8 fallback or test retuning"
+  },
+  "holdout-download.json": {
+    "source": "https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar",
+    "source_size": 1929840640,
+    "downloaded_files": 128,
+    "range_bytes": 466385750,
+    "requests": 66,
+    "profile": {
+      "profile": "RawFeatureArray INT4 group64, exact row order, renormalize after reopen before unchanged Faiss FlatL2",
+      "dev_sha256": "a2b0e87afc809d57c5b5d125e104ed0e59cb06a05363dcdc3b4667d6aa959a5a",
+      "split_plan_sha256": "4e347d9be805f2b49560189da8d3aad5b6077b095a92cda4126b994821911fa9",
+      "holdout": "pcb1 fixed 16 reference /16 calibration/32 normal test/32 anomaly test",
+      "selection": "smallest passing product profile; same-code Zarr comparison retained; no INT8 fallback or test retuning"
+    }
+  }
+}
