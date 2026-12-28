@@ -199,6 +199,26 @@ class RawFeatureArray:
     def _decode_rows(self,ids):
         if not len(ids):return np.empty((0,self.shape[2]),np.float32)
         return _decode(self._a["codes"][ids],self._a["offset"][ids],self._a["scale"][ids],self.bits,self.shape[2])
+    def iter_rows(self, *, chunk_rows=4096):
+        """Yield at most chunk_rows valid decoded rows in grid row-major order.
+
+        Sparse invalid cells are omitted; valid zero rows are retained.
+        The arrays in each batch own their memory, so the store can be closed
+        after consuming the iterator. Values are never normalized here.
+        """
+        from .feature_rows import FeatureRowBatch, _chunk_limit
+        chunk_rows = _chunk_limit(chunk_rows)
+        with self._lock:
+            self._check()
+        for start in range(0, self.valid_rows, chunk_rows):
+            with self._lock:
+                self._check()
+                ids = np.arange(start, min(start + chunk_rows, self.valid_rows), dtype=np.int64)
+                flat = self._a["grid_index"][ids].astype(np.int64) if self.sparse else ids
+                batch = FeatureRowBatch(np.stack((flat // self.shape[1], flat % self.shape[1]), axis=1),
+                                        self._decode_rows(ids))
+            yield batch
+
     def decode_roi(self,y0,x0,y1,x1):
         with self._lock:
             self._check();ids=self._ids(y0,x0,y1,x1).ravel();out=np.zeros((len(ids),self.shape[2]),np.float32);ok=ids>=0
