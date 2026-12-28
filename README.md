@@ -2,7 +2,12 @@
 
 [![CPU package verification](https://github.com/AdeBryant/visual-debias/actions/workflows/ci.yml/badge.svg)](https://github.com/AdeBryant/visual-debias/actions/workflows/ci.yml)
 
-**v0.4.0 research candidate · Apache-2.0.** The original v0.1 core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
+**v0.5.0 research candidate · Apache-2.0.** The original v0.1 core is a lightweight, model-agnostic **overlap-calibrated additive position field** for frozen visual embeddings of large images. It operates on precomputed feature tiles and known patch-grid placements. Encoder weights and datasets are not bundled. [中文使用说明](docs/README_zh.md)
+
+
+## New in v0.5.0: raw / sparse feature array backend
+
+[RawFeatureArray](docs/raw_feature.md) complements normalized SpatialPQ with immutable group-affine INT4/INT8 **raw** visual features, exact valid-cell masks and optional physical coordinates. It supports memory-mapped ROI reads, NumPy/Xarray/Dask, and bounded exact reconstructed-space search. The [Phase 8 evaluation](docs/phase8_validation.md) reports real upstream μSAM and Slideflow workloads, same-code Zarr controls, rare decoder deviations, and the limits of both original-neighbor fidelity and retrieval speed. This is not a universal codec, and no external adoption is claimed.
 
 ## New in v0.4.0: adaptive access and collection search (CPU)
 
@@ -19,7 +24,7 @@ not. [API, complete experiments and limitations](docs/adaptive_search.md).
 
 ## Third-party application feasibility (research-only)
 
-[Headless μSAM and Slideflow probes](docs/third_party_probes.md) exercise two actual upstream application workflows and keep both development failures. μSAM raw SAM1 decoder activation compression missed paired mask and interaction latency gates. In Slideflow real 61K×53K / 65K×86K pathology slides, rank256 gave a storage/ROI trade-off but only ~47% recall of original neighbors; a stronger compressed FP16 Zarr control was only modestly larger. Neither passed its gate; reserved external test sets remain sealed, no downstream plugin or upstream adoption is claimed.
+[Headless μSAM and Slideflow probes](docs/third_party_probes.md) exercise two actual upstream application workflows and keep both development failures. μSAM raw SAM1 decoder activation compression missed paired mask and interaction latency gates. In Slideflow real 61K×53K / 65K×86K pathology slides, rank256 gave a storage/ROI trade-off but only ~47% recall of original neighbors; a stronger compressed FP16 Zarr control was only modestly larger. Neither passed its Phase 7 development gate; the reserved test sets stayed sealed at that stage. Phase 8 changed the representation and then evaluated frozen profiles independently. No upstream adoption is claimed.
 
 ## Independent broader validation
 
@@ -183,7 +188,3 @@ Do not claim universal debiasing or that correction removes all position. Positi
 
 [Pinned candidate acceptance and source installation](docs/release_candidate_acceptance_2026-12-26.md) · v0.1.0 source candidate verified 2026-12-26.
 
-
-### Raw / sparse feature array backend (v0.5)
-
-[RawFeatureArray](docs/raw_feature.md) complements normalized SpatialPQ with immutable group-affine INT4/INT8 **raw** visual features, exact valid-cell masks and optional physical coordinates. It supports memory-mapped ROI reads, NumPy/Xarray/Dask, and bounded exact reconstructed-space search. The [Phase 8 evaluation](docs/phase8_validation.md) reports real upstream μSAM and Slideflow workloads, same-code Zarr controls, rare decoder deviations, and the limits of both original-neighbor fidelity and retrieval speed. This is not a universal codec, and no external adoption is claimed.
