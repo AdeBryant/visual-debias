@@ -219,6 +219,42 @@ class RawFeatureArray:
                                         self._decode_rows(ids))
             yield batch
 
+    def iter_torch_rows(self, *, device="cpu", chunk_rows=4096):
+        """Yield bounded reconstructed raw row batches on a PyTorch device.
+
+        Codes and FP16 quantizer parameters are transferred before decoding.
+        Grid coordinates remain owned NumPy arrays; values are float32 tensors.
+        No normalization or precision change relative to the stored codec is
+        implied. PyTorch is optional and imported only when this method is used.
+        """
+        from .feature_rows import TorchFeatureRowBatch, _chunk_limit
+        import torch
+        chunk_rows = _chunk_limit(chunk_rows)
+        device = torch.device(device)
+        if device.type == "meta":
+            raise ValueError("device must store real feature values")
+        with self._lock:
+            self._check()
+        def transfer(a):
+            return torch.from_numpy(np.array(a, copy=True, order="C")).to(device)
+        for start in range(0, self.valid_rows, chunk_rows):
+            stop = min(start + chunk_rows, self.valid_rows)
+            with self._lock:
+                self._check()
+                flat = (self._a["grid_index"][start:stop].astype(np.int64)
+                        if self.sparse else np.arange(start, stop, dtype=np.int64))
+                coordinates = np.stack((flat // self.shape[1], flat % self.shape[1]), axis=1)
+                codes = transfer(self._a["codes"][start:stop])
+                lo = transfer(self._a["offset"][start:stop])
+                step = transfer(self._a["scale"][start:stop])
+            if self.bits == 4:
+                codes = torch.stack((codes & 15, codes >> 4), dim=-1).reshape(
+                    stop - start, -1, _GROUP)
+            values = (codes.float() * step.float()[..., None] + lo.float()[..., None])
+            values = values.reshape(stop - start, -1)[:, :self.shape[2]]
+            yield TorchFeatureRowBatch(coordinates, values)
+
+
     def decode_roi(self,y0,x0,y1,x1):
         with self._lock:
             self._check();ids=self._ids(y0,x0,y1,x1).ravel();out=np.zeros((len(ids),self.shape[2]),np.float32);ok=ids>=0
@@ -293,5 +329,4 @@ def open_feature_array(path,*,scene=None,verify=True):
         return RawFeatureArray(path,verify=verify)
     from .spatial_array import SpatialPQArray
     return SpatialPQArray(path,scene=scene,verify=verify)
-
 
