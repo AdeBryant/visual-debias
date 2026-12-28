@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use VisualDebias, please cite the exact source commit and linked experimental protocol. The current package is a research release candidate, not a peer-reviewed paper."
-title: "VisualDebias: Spatial Feature Storage and Adaptive Retrieval for High-Resolution Visual Embeddings"
+title: "VisualDebias: Spatial Visual Feature Calibration, Storage and Device Ingestion"
 authors:
   - name: "VisualDebias contributors"
 type: software
-version: 0.5.0
+version: 0.6.0rc1
 repository-code: "https://github.com/AdeBryant/visual-debias"
 license: Apache-2.0
 keywords:
