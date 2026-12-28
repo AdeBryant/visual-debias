@@ -57,3 +57,8 @@ visual-debias --help
 具体清单格式及Python API见[英文主页/API](../README.md)和[API说明](tile_api.md)。本项目自有源代码采用[Apache-2.0许可证](../LICENSE)。第三方模型、权重与数据仍遵守各自原有许可，不随项目发布。欢迎按[贡献指南](../CONTRIBUTING.md)提交可复现的问题和改进。不能在相同标定场景上把一致性改善当成独立验证。
 
 [固定源快照验收与安装复现](release_candidate_acceptance_2026-12-26.md) · v0.1.0 source candidate verified 2026-12-26.
+
+
+### 原始与稀疏特征存储后端（v0.5）
+
+新增 [RawFeatureArray](raw_feature.md)：在原有归一化 SpatialPQ 之外，提供保留原始幅值的 INT4/INT8 分组编码、稀疏有效掩码与原始坐标、mmap 局部读、NumPy/Xarray/Dask 和重构特征域有界检索。真实 μSAM 与 Slideflow 的[第八阶段验证](phase8_validation.md)包含强对照和失败/不可评估情形；常规量化本身并非创新，不承诺对所有视觉模型通用或全面提速。
