@@ -17,6 +17,10 @@ search. Controlled loopback HTTP tests and a one-request full-read
 sensitivity comparison document when coalescing helps and when it does
 not. [API, complete experiments and limitations](docs/adaptive_search.md).
 
+## Third-party application feasibility (research-only)
+
+[Headless μSAM and Slideflow probes](docs/third_party_probes.md) exercise two actual upstream application workflows and keep both development failures. μSAM raw SAM1 decoder activation compression missed paired mask and interaction latency gates. In Slideflow real 61K×53K / 65K×86K pathology slides, rank256 gave a storage/ROI trade-off but only ~47% recall of original neighbors; a stronger compressed FP16 Zarr control was only modestly larger. Neither passed its gate; reserved external test sets remain sealed, no downstream plugin or upstream adoption is claimed.
+
 ## Independent broader validation
 
 [Cross-family and workload report](docs/comprehensive_validation.md): 74 independent natural-image tests with DINOv2/CLIP, Faiss global PQ at matched rank and near-matched actual bytes, 592 exact compressed-domain queries, and two fresh full ~9K scenes. The same exact compressed index on those large maps returned 94.6% fewer suffix bytes and showed 35.4% lower cold-advised local query latency, while small-map selective search and full dense classification were slower. No claims of external adoption, original-FP16 exactness or universal acceleration.
