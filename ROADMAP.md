@@ -1,5 +1,13 @@
 # VisualDebias roadmap
 
+## Current status — 2026-12-28
+
+The project has evolved beyond the narrow position-calibration hypothesis into spatial visual feature infrastructure. The v0.6.0rc1 candidate includes normalized SpatialPQ and raw/sparse feature arrays, standard array integrations, adaptive collection access, actual third-party workflow probes, physical scale and PyTorch device-side ingress. [Release readiness and next priorities](docs/release_readiness_v0.6rc1.md) supersede the historical implementation estimates below. Independent external adoption and MetaX device verification remain unestablished; prioritize genuine adopter feedback and hardware verification before claiming ecosystem impact.
+
+---
+
+## Historical development plan (retained)
+
 Status date: 2026-12-25. The technical release candidate is v0.1.0. The dates below are estimates, not promised benchmark improvements or public adoption.
 
 | Milestone | Deliverables and acceptance criteria |
