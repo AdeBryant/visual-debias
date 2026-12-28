@@ -20,6 +20,7 @@ class SpatialPQArray:
     """
     dtype = np.dtype("float32")
     ndim = 3
+    representation = "lossy unit-normalized features"
 
     def __init__(self, path, *, scene=None, verify=True):
         self.path = Path(path).resolve()
