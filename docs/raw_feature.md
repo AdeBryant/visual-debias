@@ -1,4 +1,4 @@
-# Raw feature arrays (v0.5)
+# Raw feature arrays (v0.6 candidate)
 
 A raw-feature store is an optional alternative to the unit-normalized `SpatialPQArray`: it retains raw feature amplitude and native geometric validity. This is a lossy, immutable, local memory-mapped array backend; the group-affine INT4/INT8 codec is conventional, not a new quantization algorithm. The innovation target is a usable feature-storage interface with bounded access and experimentally measured trade-offs. Choose the codec and bit width using downstream calibration, not the assumption that all embeddings can be normalized.
 
@@ -37,6 +37,17 @@ with xr.open_dataset("features.raw", engine="rawfeature", chunks="auto") as ds:
     mask = ds.valid.isel(y=slice(8, 24), x=slice(8, 24)).compute()
 ```
 
-The factory `open_feature_array()` detects the raw-feature manifest; it otherwise uses the existing SpatialPQ array. It makes no implicit conversion between raw and unit-normalized vectors. Both expose shape, NumPy basic slicing, Dask access and representation labels. The raw API is CPU and local-file based; it can feed PyTorch tensors, but it is not a CUDA inference kernel, remote object-store reader, or drop-in cache for every model. `search` is an exact bounded-memory scan in **reconstructed-feature space** (cosine; or negative squared distance for `metric="l2"`). It excludes invalid cells and orders ties by native row index. It does not promise exact original-neighbor results, or outperform a resident raw matrix.
+The factory `open_feature_array()` detects the raw-feature manifest; it otherwise uses the existing SpatialPQ array. It makes no implicit conversion between raw and unit-normalized vectors. Both expose shape, NumPy basic slicing, Dask access and representation labels. The raw file/NumPy API is local-file based; the optional `iter_torch_rows` below decodes packed data on a PyTorch device. It is not a custom fused accelerator inference kernel, remote object-store reader, or drop-in cache for every model. `search` is an exact bounded-memory scan in **reconstructed-feature space** (cosine; or negative squared distance for `metric="l2"`). It excludes invalid cells and orders ties by native row index. It does not promise exact original-neighbor results, or outperform a resident raw matrix.
 
 See [Phase 8 validation](phase8_validation.md) for the measured decoder and whole-slide workload results, strong same-code Zarr controls, and failure cases. Use INT8 for sensitive raw decoder activations unless a held-out task gate validates lower precision; INT4 is an option for tolerant retrieval/features, not a universal default.
+
+## Bounded rows on a PyTorch device
+
+```python
+with open_feature_array("features.raw") as a:
+    for batch in a.iter_torch_rows(device="cuda", chunk_rows=4096):
+        features = batch.values  # FP32 torch tensor; reconstructed raw values
+        xy = batch.coordinates   # owned CPU NumPy (y,x), sparse valid rows only
+```
+
+`device="cpu"` is supported with installed PyTorch. Torch import is optional and lazy. No normalization, change of store representation, exact original feature promise, or implicit transfer of coordinates to the device. Batch tensors retain their values after the file closes; continuing iteration after close fails. Default digest verification is retained. Device-side reconstruction matched the CPU representation bitwise in actual tests on RTX, but does not establish MetaX or other hardware compatibility. See [Phase 12](phase12_device_rows.md), including GPU memory/latency tradeoffs.
