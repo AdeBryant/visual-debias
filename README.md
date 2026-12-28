@@ -182,3 +182,8 @@ Do not claim universal debiasing or that correction removes all position. Positi
 [青年开源种子计划现阶段技术与工程证据（中文）](docs/seed_readiness_2026-12-25.md) · [历史验收快照](docs/研发验收与金种子候选项目评估.md)
 
 [Pinned candidate acceptance and source installation](docs/release_candidate_acceptance_2026-12-26.md) · v0.1.0 source candidate verified 2026-12-26.
+
+
+### Raw / sparse feature array backend (v0.5)
+
+[RawFeatureArray](docs/raw_feature.md) complements normalized SpatialPQ with immutable group-affine INT4/INT8 **raw** visual features, exact valid-cell masks and optional physical coordinates. It supports memory-mapped ROI reads, NumPy/Xarray/Dask, and bounded exact reconstructed-space search. The [Phase 8 evaluation](docs/phase8_validation.md) reports real upstream μSAM and Slideflow workloads, same-code Zarr controls, rare decoder deviations, and the limits of both original-neighbor fidelity and retrieval speed. This is not a universal codec, and no external adoption is claimed.
