@@ -2,6 +2,9 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import operator
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    import torch
 import numpy as np
 
 
@@ -27,4 +30,12 @@ def _chunk_limit(chunk_rows):
     if n < 1:
         raise ValueError("chunk_rows must be a positive integer")
     return n
+
+
+@dataclass(frozen=True)
+class TorchFeatureRowBatch:
+    """Raw reconstructed rows on a torch device; grid coordinates stay on CPU."""
+    coordinates: np.ndarray
+    values: "torch.Tensor"
+
 
