@@ -1,0 +1,50 @@
+{
+  "edge_cases": 60,
+  "gallery_n": 3145,
+  "dim": 2048,
+  "source_sha256": "e6053b5e0ee8ba424e2e72afedafcfd54cc49e6c69816c0d5e26acaa33c382a3",
+  "variants": {
+    "128": {
+      "coarse_and_certificate_ms": {
+        "mean": 47.22010312514158,
+        "p50": 47.028799999679904,
+        "p95": 48.80710999968869
+      },
+      "candidate_n": {
+        "mean": 155.375,
+        "p50": 149.5,
+        "p95": 326.09999999999997
+      },
+      "largest_decoded_float64_block_bytes": 2097152,
+      "note": "Bounded decode chunk only; NumPy temporary buffers and code mmap residency not included; timings include reference checks, not remote I/O or peak RSS."
+    },
+    "512": {
+      "coarse_and_certificate_ms": {
+        "mean": 45.41238750039156,
+        "p50": 45.19609999988461,
+        "p95": 47.15876999962347
+      },
+      "candidate_n": {
+        "mean": 155.375,
+        "p50": 149.5,
+        "p95": 326.09999999999997
+      },
+      "largest_decoded_float64_block_bytes": 8388608,
+      "note": "Bounded decode chunk only; NumPy temporary buffers and code mmap residency not included; timings include reference checks, not remote I/O or peak RSS."
+    },
+    "1024": {
+      "coarse_and_certificate_ms": {
+        "mean": 44.52067500005796,
+        "p50": 44.359800000165706,
+        "p95": 45.80826999972487
+      },
+      "candidate_n": {
+        "mean": 155.375,
+        "p50": 149.5,
+        "p95": 326.09999999999997
+      },
+      "largest_decoded_float64_block_bytes": 16777216,
+      "note": "Bounded decode chunk only; NumPy temporary buffers and code mmap residency not included; timings include reference checks, not remote I/O or peak RSS."
+    }
+  }
+}
