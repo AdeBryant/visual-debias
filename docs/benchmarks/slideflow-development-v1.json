@@ -1,0 +1,369 @@
+{
+  "rank256": {
+    "actual_fp16_sparse_bytes": 12958810,
+    "actual_spatial_collection_bytes": 5435544,
+    "gates": {
+      "tumor_084": false
+    },
+    "pass": false,
+    "ratio": 2.384087038942192,
+    "slides": {
+      "tumor_084": {
+        "fp16": {
+          "auroc": 0.7967866558339275,
+          "balanced_accuracy": 0.571062216400546,
+          "n": 3065,
+          "positive": 123
+        },
+        "fp16_sparse_bytes": 12958810,
+        "fp16_zarr_bytes": 6200633,
+        "full_decode_ms": 377.6172999996561,
+        "masked_brute_parity": 32,
+        "native": {
+          "auroc": 0.7968032365571787,
+          "balanced_accuracy": 0.5712321688138703,
+          "n": 3065,
+          "positive": 123
+        },
+        "native_meta": {
+          "annotation_sha256": "d7c8c3911298cc9428386993baf281ce7eb033b4fce244d0af4f431787081210",
+          "dimensions": [
+            65536,
+            86016
+          ],
+          "excluded": 14335,
+          "extract_ms": 5769.7806000005585,
+          "full_extract_px": 565,
+          "grid_shape": [
+            152,
+            115,
+            2048
+          ],
+          "groups": {
+            "Tumor": 54
+          },
+          "image_sha256": "73c9766616c40aff2bd6315eb44cd39e7b3d6bb7292cb52e25d3872256baee30",
+          "label_counts": {
+            "0": 2942,
+            "1": 123,
+            "-1": 14415
+          },
+          "mpp": 0.226321,
+          "name": "tumor_084",
+          "native_coord_convention": "grid[y,x], center(x,y) level0",
+          "native_level0": true,
+          "openslide_dimensions": [
+            65536,
+            86016
+          ],
+          "openslide_mpp_x": 0.226321,
+          "openslide_mpp_y": 0.22631600000000002,
+          "requested_qc_tiles": 3145,
+          "slideflow": "3.0.2",
+          "slideflow_commit": "c596d2cf1bc1a22784ab77df4b506273c4c0684b",
+          "tile_prefilter_disabled": true,
+          "tile_px": 256,
+          "tile_um": 128,
+          "torch": "2.6.0+cu124",
+          "torchvision": "0.21.0+cu124",
+          "valid": 3145
+        },
+        "original_neighbor_r10": 0.47187500000000004,
+        "overfetch_mean_k": 12.5,
+        "p10_fp16": 0.515625,
+        "p10_native": 0.515625,
+        "p10_spatial": 0.51875,
+        "queries": 32,
+        "retrieval_p95_ms_raw": 0.6519800000660325,
+        "retrieval_p95_ms_spatial": 17.99682500000017,
+        "roi_p95_ms": {
+          "fp16_zarr": 2.762404999748469,
+          "raw_npy": 0.03593000005821522,
+          "spatialpq": 0.9779550000985182
+        },
+        "spatial": {
+          "auroc": 0.8564164635528069,
+          "balanced_accuracy": 0.6395157323429115,
+          "n": 3065,
+          "positive": 123,
+          "pred_agreement": 0.9484502446982055
+        },
+        "suffix_bytes_per_query": 141824
+      }
+    }
+  },
+  "rank512": {
+    "actual_fp16_sparse_bytes": 12958810,
+    "actual_spatial_collection_bytes": 10032281,
+    "gates": {
+      "tumor_084": false
+    },
+    "pass": false,
+    "ratio": 1.2917112269881594,
+    "slides": {
+      "tumor_084": {
+        "fp16": {
+          "auroc": 0.7967866558339275,
+          "balanced_accuracy": 0.571062216400546,
+          "n": 3065,
+          "positive": 123
+        },
+        "fp16_sparse_bytes": 12958810,
+        "fp16_zarr_bytes": 6200633,
+        "full_decode_ms": 486.3060999996378,
+        "masked_brute_parity": 32,
+        "native": {
+          "auroc": 0.7968032365571787,
+          "balanced_accuracy": 0.5712321688138703,
+          "n": 3065,
+          "positive": 123
+        },
+        "native_meta": {
+          "annotation_sha256": "d7c8c3911298cc9428386993baf281ce7eb033b4fce244d0af4f431787081210",
+          "dimensions": [
+            65536,
+            86016
+          ],
+          "excluded": 14335,
+          "extract_ms": 5769.7806000005585,
+          "full_extract_px": 565,
+          "grid_shape": [
+            152,
+            115,
+            2048
+          ],
+          "groups": {
+            "Tumor": 54
+          },
+          "image_sha256": "73c9766616c40aff2bd6315eb44cd39e7b3d6bb7292cb52e25d3872256baee30",
+          "label_counts": {
+            "0": 2942,
+            "1": 123,
+            "-1": 14415
+          },
+          "mpp": 0.226321,
+          "name": "tumor_084",
+          "native_coord_convention": "grid[y,x], center(x,y) level0",
+          "native_level0": true,
+          "openslide_dimensions": [
+            65536,
+            86016
+          ],
+          "openslide_mpp_x": 0.226321,
+          "openslide_mpp_y": 0.22631600000000002,
+          "requested_qc_tiles": 3145,
+          "slideflow": "3.0.2",
+          "slideflow_commit": "c596d2cf1bc1a22784ab77df4b506273c4c0684b",
+          "tile_prefilter_disabled": true,
+          "tile_px": 256,
+          "tile_um": 128,
+          "torch": "2.6.0+cu124",
+          "torchvision": "0.21.0+cu124",
+          "valid": 3145
+        },
+        "original_neighbor_r10": 0.46875,
+        "overfetch_mean_k": 12.5,
+        "p10_fp16": 0.515625,
+        "p10_native": 0.515625,
+        "p10_spatial": 0.509375,
+        "queries": 32,
+        "retrieval_p95_ms_raw": 0.7814450003479578,
+        "retrieval_p95_ms_spatial": 30.098460000544947,
+        "roi_p95_ms": {
+          "fp16_zarr": 2.777485000387969,
+          "raw_npy": 0.03959500036216922,
+          "spatialpq": 1.8531700002768048
+        },
+        "spatial": {
+          "auroc": 0.8276268010810631,
+          "balanced_accuracy": 0.5805657342773292,
+          "n": 3065,
+          "positive": 123,
+          "pred_agreement": 0.9549755301794454
+        },
+        "suffix_bytes_per_query": 192000
+      }
+    }
+  },
+  "decision": {
+    "rank": null,
+    "ranks": [
+      256,
+      512
+    ],
+    "test_sealed_until_pass": true
+  },
+  "native_preparation": {
+    "tumor_091": {
+      "annotation_sha256": "0a5206bbee1044ad1149b729a1fd2372698ccb147a92e68f0ff16b13498396a0",
+      "dimensions": [
+        61440,
+        53760
+      ],
+      "excluded": 8301,
+      "extract_ms": 3662.4279000006936,
+      "full_extract_px": 565,
+      "grid_shape": [
+        95,
+        108,
+        2048
+      ],
+      "groups": {
+        "Exclusion": 1,
+        "Tumor": 6
+      },
+      "image_sha256": "29f5ca4caf206a2197a134fd61fd79032cf9f8364495aba5840a842a6967d4a4",
+      "label_counts": {
+        "0": 1817,
+        "1": 113,
+        "-1": 8330
+      },
+      "mpp": 0.226321,
+      "name": "tumor_091",
+      "native_coord_convention": "grid[y,x], center(x,y) level0",
+      "native_level0": true,
+      "openslide_dimensions": [
+        61440,
+        53760
+      ],
+      "openslide_mpp_x": 0.226321,
+      "openslide_mpp_y": 0.22631600000000002,
+      "requested_qc_tiles": 1959,
+      "slideflow": "3.0.2",
+      "slideflow_commit": "c596d2cf1bc1a22784ab77df4b506273c4c0684b",
+      "tile_prefilter_disabled": true,
+      "tile_px": 256,
+      "tile_um": 128,
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "valid": 1959
+    },
+    "tumor_084": {
+      "annotation_sha256": "d7c8c3911298cc9428386993baf281ce7eb033b4fce244d0af4f431787081210",
+      "dimensions": [
+        65536,
+        86016
+      ],
+      "excluded": 14335,
+      "extract_ms": 5769.7806000005585,
+      "full_extract_px": 565,
+      "grid_shape": [
+        152,
+        115,
+        2048
+      ],
+      "groups": {
+        "Tumor": 54
+      },
+      "image_sha256": "73c9766616c40aff2bd6315eb44cd39e7b3d6bb7292cb52e25d3872256baee30",
+      "label_counts": {
+        "0": 2942,
+        "1": 123,
+        "-1": 14415
+      },
+      "mpp": 0.226321,
+      "name": "tumor_084",
+      "native_coord_convention": "grid[y,x], center(x,y) level0",
+      "native_level0": true,
+      "openslide_dimensions": [
+        65536,
+        86016
+      ],
+      "openslide_mpp_x": 0.226321,
+      "openslide_mpp_y": 0.22631600000000002,
+      "requested_qc_tiles": 3145,
+      "slideflow": "3.0.2",
+      "slideflow_commit": "c596d2cf1bc1a22784ab77df4b506273c4c0684b",
+      "tile_prefilter_disabled": true,
+      "tile_px": 256,
+      "tile_um": 128,
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "valid": 3145
+    }
+  },
+  "invalid_initial_reader": {
+    "tumor_091": {
+      "annotation_sha256": "0a5206bbee1044ad1149b729a1fd2372698ccb147a92e68f0ff16b13498396a0",
+      "dimensions": [
+        61440,
+        53760
+      ],
+      "excluded": 8301,
+      "extract_ms": 4791.318099999444,
+      "full_extract_px": 565,
+      "grid_shape": [
+        95,
+        108,
+        2048
+      ],
+      "groups": {
+        "Exclusion": 1,
+        "Tumor": 6
+      },
+      "image_sha256": "29f5ca4caf206a2197a134fd61fd79032cf9f8364495aba5840a842a6967d4a4",
+      "label_counts": {
+        "0": 1817,
+        "1": 113,
+        "-1": 8330
+      },
+      "mpp": 0.226321,
+      "name": "tumor_091",
+      "native_coord_convention": "grid[y,x], center(x,y) level0",
+      "openslide_dimensions": [
+        61440,
+        53760
+      ],
+      "openslide_mpp_x": 0.226321,
+      "openslide_mpp_y": 0.22631600000000002,
+      "slideflow": "3.0.2",
+      "slideflow_commit": "c596d2cf1bc1a22784ab77df4b506273c4c0684b",
+      "tile_px": 256,
+      "tile_um": 128,
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "valid": 1959
+    },
+    "tumor_084": {
+      "annotation_sha256": "d7c8c3911298cc9428386993baf281ce7eb033b4fce244d0af4f431787081210",
+      "dimensions": [
+        65536,
+        86016
+      ],
+      "excluded": 17213,
+      "extract_ms": 4226.184499999363,
+      "full_extract_px": 565,
+      "grid_shape": [
+        152,
+        115,
+        2048
+      ],
+      "groups": {
+        "Tumor": 54
+      },
+      "image_sha256": "73c9766616c40aff2bd6315eb44cd39e7b3d6bb7292cb52e25d3872256baee30",
+      "label_counts": {
+        "0": 267,
+        "1": 0,
+        "-1": 17213
+      },
+      "mpp": 0.226321,
+      "name": "tumor_084",
+      "native_coord_convention": "grid[y,x], center(x,y) level0",
+      "openslide_dimensions": [
+        65536,
+        86016
+      ],
+      "openslide_mpp_x": 0.226321,
+      "openslide_mpp_y": 0.22631600000000002,
+      "slideflow": "3.0.2",
+      "slideflow_commit": "c596d2cf1bc1a22784ab77df4b506273c4c0684b",
+      "tile_px": 256,
+      "tile_um": 128,
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "valid": 267
+    }
+  },
+  "model_sha256": "11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca"
+}
