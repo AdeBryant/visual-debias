@@ -8,3 +8,6 @@ from .spatial_array import SpatialPQArray
 from .adaptive_search import IOProfile, AdaptiveSearcher, CollectionSearcher
 
 __all__ = ["Basis", "fit_blank_basis", "remove_subspace", "unit_rows", "evaluate_ranked_matches", "SpatialPQCodec", "SpatialPQIndex", "SearchResult", "SpatialPQCollection", "SpatialPQArray", "IOProfile", "AdaptiveSearcher", "CollectionSearcher"]
+
+from .raw_feature import RawFeatureArray, RawSearchResult, write_raw_features, open_feature_array
+__all__ += ["RawFeatureArray", "RawSearchResult", "write_raw_features", "open_feature_array"]
