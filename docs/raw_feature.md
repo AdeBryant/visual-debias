@@ -25,10 +25,10 @@ The writer does not overwrite an existing path. It writes to an adjacent staging
 Fixed 64-channel affine groups store packed unsigned INT4 or INT8 codes plus FP16 offsets and scales. The dense layout uses implicit row indices. The sparse layout stores only valid feature rows, plus explicit grid and coordinate mappings. Reads are local contiguous/gathered slices of immutable mapped arrays; verification hashes the files by default. Disable verification only for a trusted unchanged store, and include checksum/opening overhead whenever benchmarking a cold-open workflow.
 
 ```bash
-pip install "visual-debias[arrays]"
+pip install ".[arrays]"
 ```
 
-For a repository checkout, `pip install ".[arrays]"`. The Xarray engine is `rawfeature` (as distinct from the existing `spatialpq` engine):
+From the repository checkout, install the optional array dependencies as above. The Xarray engine is `rawfeature` (as distinct from the existing `spatialpq` engine):
 
 ```python
 import xarray as xr
