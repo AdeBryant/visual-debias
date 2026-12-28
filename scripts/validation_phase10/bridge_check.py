@@ -24,7 +24,7 @@ def run(split,product,capture):
             for qpath in sorted((d/name).glob("query-*.npz")):
                 query=np.load(qpath)["q"];d0,k0=base.search(query,1);d1,k1=idx.search(query,1)
                 np.testing.assert_array_equal(d0,d1);np.testing.assert_array_equal(k0,k1);count+=1
-        info["variants"][str(chunk)]={"queries_exact_to_same_code_monolithic":count,"cold_open_plus_add_ms":setup,"maximum_decoded_batch_payload_bytes":min(chunk,n)*full.shape[1]*4}
+        info["variants"][str(chunk)]={"queries_exact_to_same_code_monolithic":count,"reopen_plus_add_ms":setup,"maximum_decoded_batch_payload_bytes":min(chunk,n)*full.shape[1]*4}
     return info
 out={"dev":run("dev","persist-dev","capture"),"holdout":run("holdout","persist-heldout","capture-heldout")}
 rng=np.random.default_rng(420);v=rng.normal(size=(1,15,73)).astype(np.float32)*5
