@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "visual-debias"
-version = "0.4.0"
-description = "Spatial calibration, stitching and compact randomly addressable visual feature indices"
+version = "0.5.0"
+description = "Spatial calibration and compact randomly addressable normalized or raw visual feature stores"
 readme = "README.md"
 keywords = ["vision-foundation-models", "tiled-features", "position-calibration", "feature-retrieval"]
 classifiers = [
@@ -44,3 +44,5 @@ visual-debias-pq = "visual_debias.spatial_pq_cli:main"
 
 [project.entry-points."xarray.backends"]
 spatialpq = "visual_debias.xarray_backend:SpatialPQBackend"
+
+rawfeature = "visual_debias.raw_xarray_backend:RawFeatureBackend"
