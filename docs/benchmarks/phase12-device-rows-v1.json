@@ -1,0 +1,509 @@
+{
+  "profile_cpu": {
+    "gather": [
+      {
+        "wall_s": 2.500843600002554,
+        "stages_s": {
+          "open_verify": 0.38851900000008754,
+          "decode": 1.4157504999857338,
+          "normalize": 0.07375310001225444,
+          "faiss_add": 0.33778859999074484,
+          "faiss_search": 0.26071439999577706,
+          "merge": 0.007512699990911642,
+          "close": 0.01655640000171843
+        },
+        "rows": 1357586,
+        "ordered_matches": 32,
+        "max_score_delta": 0
+      },
+      {
+        "wall_s": 2.4470263000002888,
+        "stages_s": {
+          "open_verify": 0.40248480000082054,
+          "decode": 1.3761008000001311,
+          "normalize": 0.07431750001342152,
+          "faiss_add": 0.3112708999979077,
+          "faiss_search": 0.2587180000045919,
+          "merge": 0.007378999995125923,
+          "close": 0.016507299998920644
+        },
+        "rows": 1357586,
+        "ordered_matches": 32,
+        "max_score_delta": 0
+      },
+      {
+        "wall_s": 2.4723880000019562,
+        "stages_s": {
+          "open_verify": 0.39542079999591806,
+          "decode": 1.4000795999927504,
+          "normalize": 0.07263199999579228,
+          "faiss_add": 0.3214668000036909,
+          "faiss_search": 0.2591444000026968,
+          "merge": 0.007232500000100117,
+          "close": 0.01615980000133277
+        },
+        "rows": 1357586,
+        "ordered_matches": 32,
+        "max_score_delta": 0
+      }
+    ],
+    "slice": [
+      {
+        "wall_s": 2.3927870000006806,
+        "stages_s": {
+          "open_verify": 0.39464910000606324,
+          "decode": 1.319918900004268,
+          "normalize": 0.07122040000831475,
+          "faiss_add": 0.3206315000097675,
+          "faiss_search": 0.26161330000468297,
+          "merge": 0.007435400002577808,
+          "close": 0.017046100001607556
+        },
+        "rows": 1357586,
+        "ordered_matches": 32,
+        "max_score_delta": 0
+      },
+      {
+        "wall_s": 2.396803200001159,
+        "stages_s": {
+          "open_verify": 0.39880249999987427,
+          "decode": 1.3206822000029206,
+          "normalize": 0.07486100000460283,
+          "faiss_add": 0.3191885999949591,
+          "faiss_search": 0.25694239998119883,
+          "merge": 0.007150499990530079,
+          "close": 0.018941199999972014
+        },
+        "rows": 1357586,
+        "ordered_matches": 32,
+        "max_score_delta": 0
+      },
+      {
+        "wall_s": 2.359869700001582,
+        "stages_s": {
+          "open_verify": 0.39980990000185557,
+          "decode": 1.2970697000018845,
+          "normalize": 0.07082080001055147,
+          "faiss_add": 0.3110868000112532,
+          "faiss_search": 0.2572733000088192,
+          "merge": 0.007023299993306864,
+          "close": 0.0165634000004502
+        },
+        "rows": 1357586,
+        "ordered_matches": 32,
+        "max_score_delta": 0
+      }
+    ]
+  },
+  "profile_gpu": {
+    "device": "NVIDIA GeForce RTX 4080 SUPER",
+    "torch": "2.6.0+cu124",
+    "results": {
+      "gpu-npy": [
+        {
+          "wall_s": 0.6869588999979896,
+          "stages_s": {
+            "open": 0.0039037999995343853,
+            "transfer_decode_normalize": 0.5830675999859523,
+            "score_topk": 0.07324310000331025,
+            "merge": 0.005605899994407082,
+            "close": 0.020907499998429557
+          },
+          "rows": 1357586,
+          "same_code_ordered_matches": 32,
+          "same_code_set_recall": 1,
+          "rank_score_max_abs_delta": 6.556510925292969e-7,
+          "gpu_torch_peak_allocated_bytes": 134397952,
+          "gpu_torch_peak_reserved_bytes": 148897792
+        },
+        {
+          "wall_s": 0.5760497999981453,
+          "stages_s": {
+            "open": 0.00379139999859035,
+            "transfer_decode_normalize": 0.5075622000149451,
+            "score_topk": 0.03835159998925519,
+            "merge": 0.005209200004173908,
+            "close": 0.02092350000020815
+          },
+          "rows": 1357586,
+          "same_code_ordered_matches": 32,
+          "same_code_set_recall": 1,
+          "rank_score_max_abs_delta": 6.556510925292969e-7,
+          "gpu_torch_peak_allocated_bytes": 134397952,
+          "gpu_torch_peak_reserved_bytes": 201326592
+        },
+        {
+          "wall_s": 0.5303949000008288,
+          "stages_s": {
+            "open": 0.0036402000041562133,
+            "transfer_decode_normalize": 0.47852339999735705,
+            "score_topk": 0.022494200009532506,
+            "merge": 0.0049389000014343765,
+            "close": 0.020598800001607742
+          },
+          "rows": 1357586,
+          "same_code_ordered_matches": 32,
+          "same_code_set_recall": 1,
+          "rank_score_max_abs_delta": 6.556510925292969e-7,
+          "gpu_torch_peak_allocated_bytes": 134397952,
+          "gpu_torch_peak_reserved_bytes": 201326592
+        }
+      ],
+      "gpu-zarr": [
+        {
+          "wall_s": 0.9380987000004097,
+          "stages_s": {
+            "open": 0.005664500000420958,
+            "transfer_decode_normalize": 0.909620200010977,
+            "score_topk": 0.015912599996227073,
+            "merge": 0.006690000001981389,
+            "close": 0.000013299999409355223
+          },
+          "rows": 1357586,
+          "same_code_ordered_matches": 32,
+          "same_code_set_recall": 1,
+          "rank_score_max_abs_delta": 6.556510925292969e-7,
+          "gpu_torch_peak_allocated_bytes": 134397952,
+          "gpu_torch_peak_reserved_bytes": 148897792
+        },
+        {
+          "wall_s": 0.7207519000003231,
+          "stages_s": {
+            "open": 0.0037147000002732966,
+            "transfer_decode_normalize": 0.6798761000100058,
+            "score_topk": 0.031045599993376527,
+            "merge": 0.005912700013141148,
+            "close": 0.000013799995940644294
+          },
+          "rows": 1357586,
+          "same_code_ordered_matches": 32,
+          "same_code_set_recall": 1,
+          "rank_score_max_abs_delta": 6.556510925292969e-7,
+          "gpu_torch_peak_allocated_bytes": 134397952,
+          "gpu_torch_peak_reserved_bytes": 201326592
+        },
+        {
+          "wall_s": 0.7295731999984127,
+          "stages_s": {
+            "open": 0.003766199999517994,
+            "transfer_decode_normalize": 0.6877648000045156,
+            "score_topk": 0.03194710000025225,
+            "merge": 0.005881499975657789,
+            "close": 0.000016000005416572094
+          },
+          "rows": 1357586,
+          "same_code_ordered_matches": 32,
+          "same_code_set_recall": 1,
+          "rank_score_max_abs_delta": 6.556510925292969e-7,
+          "gpu_torch_peak_allocated_bytes": 134397952,
+          "gpu_torch_peak_reserved_bytes": 201326592
+        }
+      ],
+      "gpu-decoded-int8": [
+        {
+          "wall_s": 2.15071380000154,
+          "stages_s": {
+            "open": 0.39148739999654936,
+            "transfer_decode_normalize": 1.7171994999953313,
+            "score_topk": 0.017880500010505784,
+            "merge": 0.0084993000018585,
+            "close": 0.015324099993449636
+          },
+          "rows": 1357586,
+          "same_code_ordered_matches": 32,
+          "same_code_set_recall": 1,
+          "rank_score_max_abs_delta": 8.344650268554688e-7,
+          "gpu_torch_peak_allocated_bytes": 109363200,
+          "gpu_torch_peak_reserved_bytes": 148897792
+        },
+        {
+          "wall_s": 2.155044999999518,
+          "stages_s": {
+            "open": 0.381952600000659,
+            "transfer_decode_normalize": 1.7272290999935649,
+            "score_topk": 0.02144669998961035,
+            "merge": 0.008522899985109689,
+            "close": 0.015607199995429255
+          },
+          "rows": 1357586,
+          "same_code_ordered_matches": 32,
+          "same_code_set_recall": 1,
+          "rank_score_max_abs_delta": 8.344650268554688e-7,
+          "gpu_torch_peak_allocated_bytes": 109363200,
+          "gpu_torch_peak_reserved_bytes": 201326592
+        },
+        {
+          "wall_s": 2.636774000002333,
+          "stages_s": {
+            "open": 0.3806280000026163,
+            "transfer_decode_normalize": 2.0937527999958547,
+            "score_topk": 0.13938410000992008,
+            "merge": 0.007400899994536303,
+            "close": 0.015338200002588565
+          },
+          "rows": 1357586,
+          "same_code_ordered_matches": 32,
+          "same_code_set_recall": 1,
+          "rank_score_max_abs_delta": 8.344650268554688e-7,
+          "gpu_torch_peak_allocated_bytes": 109363200,
+          "gpu_torch_peak_reserved_bytes": 201326592
+        }
+      ],
+      "gpu-int8": [
+        {
+          "wall_s": 0.7009619999989809,
+          "stages_s": {
+            "open": 0.3815454000032332,
+            "transfer_decode_normalize": 0.29011610000088695,
+            "score_topk": 0.012565800006996142,
+            "merge": 0.005073200027254643,
+            "close": 0.011439700003393227
+          },
+          "rows": 1357586,
+          "same_code_ordered_matches": 32,
+          "same_code_set_recall": 1,
+          "rank_score_max_abs_delta": 8.344650268554688e-7,
+          "gpu_torch_peak_allocated_bytes": 173719552,
+          "gpu_torch_peak_reserved_bytes": 201326592
+        },
+        {
+          "wall_s": 0.6753508999972837,
+          "stages_s": {
+            "open": 0.3799585000051593,
+            "transfer_decode_normalize": 0.26596049999352545,
+            "score_topk": 0.013114699999277946,
+            "merge": 0.005056199999671662,
+            "close": 0.011051599998609163
+          },
+          "rows": 1357586,
+          "same_code_ordered_matches": 32,
+          "same_code_set_recall": 1,
+          "rank_score_max_abs_delta": 8.344650268554688e-7,
+          "gpu_torch_peak_allocated_bytes": 173719552,
+          "gpu_torch_peak_reserved_bytes": 201326592
+        },
+        {
+          "wall_s": 1.09755099999893,
+          "stages_s": {
+            "open": 0.3820808999989822,
+            "transfer_decode_normalize": 0.6431314000074053,
+            "score_topk": 0.05519809999532299,
+            "merge": 0.005161800007044803,
+            "close": 0.01178099999378901
+          },
+          "rows": 1357586,
+          "same_code_ordered_matches": 32,
+          "same_code_set_recall": 1,
+          "rank_score_max_abs_delta": 8.344650268554688e-7,
+          "gpu_torch_peak_allocated_bytes": 173719552,
+          "gpu_torch_peak_reserved_bytes": 201326592
+        }
+      ]
+    }
+  },
+  "api_real": {
+    "regression": {
+      "int4": {
+        "stores": 4,
+        "rows": 1357586,
+        "batches": 44
+      },
+      "int8": {
+        "stores": 4,
+        "rows": 1357586,
+        "batches": 44
+      },
+      "sam": {
+        "stores": 135,
+        "rows": 552960,
+        "batches": 135
+      },
+      "slideflow": {
+        "stores": 5,
+        "rows": 12580,
+        "batches": 15
+      },
+      "anomalydino": {
+        "stores": 1,
+        "rows": 20992,
+        "batches": 6
+      }
+    },
+    "benchmark": {
+      "int4": {
+        "direct": [
+          {
+            "wall_s": 0.773248199999216,
+            "rows": 1357586,
+            "same_code_ordered_matches": 32,
+            "same_code_set_recall": 1,
+            "score_delta": 0.0000010132789611816406,
+            "gpu_peak_allocated_bytes": 224051200
+          },
+          {
+            "wall_s": 0.4283694999976433,
+            "rows": 1357586,
+            "same_code_ordered_matches": 32,
+            "same_code_set_recall": 1,
+            "score_delta": 0.0000010132789611816406,
+            "gpu_peak_allocated_bytes": 224051200
+          },
+          {
+            "wall_s": 0.6959898999994039,
+            "rows": 1357586,
+            "same_code_ordered_matches": 32,
+            "same_code_set_recall": 1,
+            "score_delta": 0.0000010132789611816406,
+            "gpu_peak_allocated_bytes": 224051200
+          }
+        ],
+        "cpu_decode": [
+          {
+            "wall_s": 3.21794299999965,
+            "rows": 1357586,
+            "same_code_ordered_matches": 32,
+            "same_code_set_recall": 1,
+            "score_delta": 0.0000010132789611816406,
+            "gpu_peak_allocated_bytes": 109363200
+          },
+          {
+            "wall_s": 2.4928829000018595,
+            "rows": 1357586,
+            "same_code_ordered_matches": 32,
+            "same_code_set_recall": 1,
+            "score_delta": 0.0000010132789611816406,
+            "gpu_peak_allocated_bytes": 109363200
+          },
+          {
+            "wall_s": 2.5813261000002967,
+            "rows": 1357586,
+            "same_code_ordered_matches": 32,
+            "same_code_set_recall": 1,
+            "score_delta": 0.0000010132789611816406,
+            "gpu_peak_allocated_bytes": 109363200
+          }
+        ]
+      },
+      "int8": {
+        "direct": [
+          {
+            "wall_s": 0.7569509000022663,
+            "rows": 1357586,
+            "same_code_ordered_matches": 32,
+            "same_code_set_recall": 1,
+            "score_delta": 8.344650268554688e-7,
+            "gpu_peak_allocated_bytes": 224051200
+          },
+          {
+            "wall_s": 0.7551985999998578,
+            "rows": 1357586,
+            "same_code_ordered_matches": 32,
+            "same_code_set_recall": 1,
+            "score_delta": 8.344650268554688e-7,
+            "gpu_peak_allocated_bytes": 224051200
+          },
+          {
+            "wall_s": 0.9744081999997434,
+            "rows": 1357586,
+            "same_code_ordered_matches": 32,
+            "same_code_set_recall": 1,
+            "score_delta": 8.344650268554688e-7,
+            "gpu_peak_allocated_bytes": 224051200
+          }
+        ],
+        "cpu_decode": [
+          {
+            "wall_s": 2.369991999999911,
+            "rows": 1357586,
+            "same_code_ordered_matches": 32,
+            "same_code_set_recall": 1,
+            "score_delta": 8.344650268554688e-7,
+            "gpu_peak_allocated_bytes": 109363200
+          },
+          {
+            "wall_s": 2.5486455999998725,
+            "rows": 1357586,
+            "same_code_ordered_matches": 32,
+            "same_code_set_recall": 1,
+            "score_delta": 8.344650268554688e-7,
+            "gpu_peak_allocated_bytes": 109363200
+          },
+          {
+            "wall_s": 3.0262150000016845,
+            "rows": 1357586,
+            "same_code_ordered_matches": 32,
+            "same_code_set_recall": 1,
+            "score_delta": 8.344650268554688e-7,
+            "gpu_peak_allocated_bytes": 109363200
+          }
+        ]
+      }
+    }
+  },
+  "hardware_smoke_rtx": {
+    "torch": "2.6.0+cu124",
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 4080 SUPER",
+    "runtime_cuda_attribute": "12.4",
+    "cases": [
+      {
+        "bits": 4,
+        "dim": 63,
+        "rows": 5148,
+        "exact": true,
+        "paired_check_s": 0.14111979999870528
+      },
+      {
+        "bits": 4,
+        "dim": 64,
+        "rows": 5126,
+        "exact": true,
+        "paired_check_s": 0.004942200001096353
+      },
+      {
+        "bits": 4,
+        "dim": 129,
+        "rows": 5061,
+        "exact": true,
+        "paired_check_s": 0.0076509999998961575
+      },
+      {
+        "bits": 4,
+        "dim": 384,
+        "rows": 5081,
+        "exact": true,
+        "paired_check_s": 0.010220500000286847
+      },
+      {
+        "bits": 8,
+        "dim": 63,
+        "rows": 5117,
+        "exact": true,
+        "paired_check_s": 0.005199200000788551
+      },
+      {
+        "bits": 8,
+        "dim": 64,
+        "rows": 5064,
+        "exact": true,
+        "paired_check_s": 0.004700100002082763
+      },
+      {
+        "bits": 8,
+        "dim": 129,
+        "rows": 5137,
+        "exact": true,
+        "paired_check_s": 0.006358700000419049
+      },
+      {
+        "bits": 8,
+        "dim": 384,
+        "rows": 5148,
+        "exact": true,
+        "paired_check_s": 0.008226699999795528
+      }
+    ]
+  },
+  "local_unit_tests": 92,
+  "hardware_metaX": "not tested; no authorized active device; neither model portability nor speed claimed"
+}
