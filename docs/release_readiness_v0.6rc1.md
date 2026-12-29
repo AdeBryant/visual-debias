@@ -21,7 +21,7 @@ Source audit at the updated candidate head: 262 tracked files (PR11 head was 260
 | Raw storage | Multiple real upstream workflows retain useful fidelity and reduce actual storage; INT8 high-recall multi-map systems workload | Raw magnitude not interchangeable with normalized features; INT4 lower bit-width sometimes unsuitable; rare segmentation and industrial error shifts. |
 | Original exact refinement | Verified bounds recover original top-k when original archive kept | Failed pre-frozen speed gate vs lossless Zstd; not added to product. |
 | Scale | 1.36M previously tested genuine features, physically materialized 10M stress rows; bounded exact-in-reconstruction query | 10M independent imagery, general vector database superiority; Zarr and native Faiss SQ8 have real advantages. |
-| GPU | Same-code direct packed device ingress reduces measured CPU-decode-to-GPU pathway cost, bitwise row parity | GPU memory higher; FP16 NPY faster in comparison; no MXMACA/MetaX device proof. |
+| GPU | Same-code direct packed device ingress reduces measured CPU-decode-to-GPU pathway cost, elementwise row parity | GPU memory higher; FP16 NPY faster in comparison; subsequent [C550 slice evidence](metax_c550_validation.md) is limited to synthetic row ingestion, not broad accelerator support. |
 
 Detailed protocols: [Phase 8](phase8_validation.md), [Phase 9](phase9_exact_refinement.md), [Phase 10](phase10_anomalydino.md), [Phase 11](phase11_scale.md), [Phase 12](phase12_device_rows.md), [prior broader model validation](comprehensive_validation.md). Workload-reused scale and device parity are systems tests, not additional independent task generalization.
 
@@ -35,11 +35,11 @@ The [2026 organizer results](https://www.metax-tech.com/ndetail/12707.html) desc
 | Feasibility | 25 | 20–23 | Working source, realistic upstream probes and tested interfaces; additional independent install/user support still valuable. |
 | Open-source impact | 20 | 8–12 | Available and reproducible source, documentation and examples; no verified external usage/impact. |
 | Community potential | 15 | 6–9 | Real cross-application opportunities and contribution path; no verified community participation or upstream maintainer adoption. |
-| Ecosystem contribution | 10 | 3–5 | Compatible standard frameworks and useful feature-cache abstraction; actual domestic accelerator validation and upstream contributions missing. |
+| Ecosystem contribution | 10 | 3–5 | Compatible standard frameworks and useful feature-cache abstraction; at the original 28 Dec assessment, domestic accelerator validation and upstream contributions were missing; the subsequent 29 Dec C550 result addresses a specific configuration. |
 | **Total (subjective range)** | **100** | **57–72** | The range is an internal judgment, neither an official score nor an award probability. |
 
 The evidence warrants a serious early-stage AI Infra candidate, especially for storage, local feature access and device ingestion. It does **not** establish that this repository exceeds all funded projects or reaches the strongest projects' demonstrated use/maintainer ecosystems. Some selected teams have explicit domestic-hardware work, deployed tooling or mature communities; no like-for-like official ranking is available. To increase competitiveness without scope creep:
-- Obtain legitimate free/authorized MetaX access, verify actual device/vendor and run the no-weight hardware smoke plus same-workload latency/accuracy comparisons. Distinguish compatibility from speed; no synthetic vendor substitutions.
+- Completed 29 Dec: one authorized C550 slice, real hardware identity, no-weight correctness smoke and paired synthetic ingestion latency. See [actual C550 evidence](metax_c550_validation.md). Remaining gap is broader downstream and independent reproduction, not an obligation to rent more hardware.
 - Document two genuine independent adopters or external reproducers and concrete feedback. A maintainer-facing integration proposal and repeatable example help; do not misrepresent local upstream probes as external adoption. Do not publish others' data.
 - Keep the core spatial raw/normalized distinction, not chase generic ANN or new unsupported model families. For pure vector tasks recommend mature indices when they win. Mirror to GitLink only if and when required and authorized.
 
@@ -49,4 +49,4 @@ A plausible engineering/system paper contribution is a **spatially addressable c
 
 ## Next decision
 
-The release candidate is a maintainable starting point for grant preparation, not proof of selection. Existing public repository + Apache-2.0 code, versioned metadata, simple no-weight demo and evidence index reduce onboarding risk. Preserve an active feedback path; avoid registering or spending on external compute without approval. Actual MetaX is optional for local functionality but materially improves AI Infra relevance. 
+The release candidate is a maintainable starting point for grant preparation, not proof of selection. Existing public repository + Apache-2.0 code, versioned metadata, simple no-weight demo and evidence index reduce onboarding risk. Preserve an active feedback path; avoid registering or spending on external compute without approval. Actual MetaX is optional for local functionality but materially improves AI Infra relevance; the subsequent C550 slice result is documented separately. The original 28 December subjective score remains dated and is not an official or updated ranking.
