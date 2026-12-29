@@ -1,0 +1,170 @@
+{
+  "torch": "2.10.0+metax3.10.2.6",
+  "device": "MetaX C550",
+  "python": "3.12.11 | packaged by conda-forge | (main, Jun  4 2025, 14:45:31) [GCC 13.3.0]",
+  "numpy": "1.26.4",
+  "workload": "synthetic dense 384D standard-normal features; warm local file; no model performance or network claim",
+  "shape": [
+    512,
+    512,
+    384
+  ],
+  "chunk_rows": 32768,
+  "repeats": 5,
+  "cases": [
+    {
+      "bits": 4,
+      "rows": 262144,
+      "exact_same_code": true,
+      "stored_bytes": 56624111,
+      "measurements": {
+        "cpu_decode_upload": [
+          {
+            "seconds": 0.5738306490238756,
+            "rows": 262144,
+            "peak_allocated_bytes": 100663296,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.5962488029617816,
+            "rows": 262144,
+            "peak_allocated_bytes": 100663296,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.6080214369576424,
+            "rows": 262144,
+            "peak_allocated_bytes": 100663296,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.6155185878742486,
+            "rows": 262144,
+            "peak_allocated_bytes": 100663296,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.5949764531105757,
+            "rows": 262144,
+            "peak_allocated_bytes": 100663296,
+            "peak_reserved_bytes": 186646528
+          }
+        ],
+        "device_decode": [
+          {
+            "seconds": 0.1314351938199252,
+            "rows": 262144,
+            "peak_allocated_bytes": 165150720,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.12853980902582407,
+            "rows": 262144,
+            "peak_allocated_bytes": 165150720,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.13265269785188138,
+            "rows": 262144,
+            "peak_allocated_bytes": 165150720,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.12785717705264688,
+            "rows": 262144,
+            "peak_allocated_bytes": 165150720,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.13179558794945478,
+            "rows": 262144,
+            "peak_allocated_bytes": 165150720,
+            "peak_reserved_bytes": 186646528
+          }
+        ]
+      },
+      "median_seconds": {
+        "cpu_decode_upload": 0.5962488029617816,
+        "device_decode": 0.1314351938199252
+      },
+      "speedup": 4.536447093300455
+    },
+    {
+      "bits": 8,
+      "rows": 262144,
+      "exact_same_code": true,
+      "stored_bytes": 106955760,
+      "measurements": {
+        "cpu_decode_upload": [
+          {
+            "seconds": 0.5211425439920276,
+            "rows": 262144,
+            "peak_allocated_bytes": 100663296,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.5650303850416094,
+            "rows": 262144,
+            "peak_allocated_bytes": 100663296,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.5271513119805604,
+            "rows": 262144,
+            "peak_allocated_bytes": 100663296,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.5292670258786529,
+            "rows": 262144,
+            "peak_allocated_bytes": 100663296,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.5253911600448191,
+            "rows": 262144,
+            "peak_allocated_bytes": 100663296,
+            "peak_reserved_bytes": 186646528
+          }
+        ],
+        "device_decode": [
+          {
+            "seconds": 0.14770739618688822,
+            "rows": 262144,
+            "peak_allocated_bytes": 165150720,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.14779251907020807,
+            "rows": 262144,
+            "peak_allocated_bytes": 165150720,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.14691277383826673,
+            "rows": 262144,
+            "peak_allocated_bytes": 165150720,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.14406860107555985,
+            "rows": 262144,
+            "peak_allocated_bytes": 165150720,
+            "peak_reserved_bytes": 186646528
+          },
+          {
+            "seconds": 0.14650103403255343,
+            "rows": 262144,
+            "peak_allocated_bytes": 165150720,
+            "peak_reserved_bytes": 186646528
+          }
+        ]
+      },
+      "median_seconds": {
+        "cpu_decode_upload": 0.5271513119805604,
+        "device_decode": 0.14691277383826673
+      },
+      "speedup": 3.588192491422771
+    }
+  ]
+}

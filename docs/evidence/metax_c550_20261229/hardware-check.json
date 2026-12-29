@@ -1,0 +1,64 @@
+{
+  "torch": "2.10.0+metax3.10.2.6",
+  "device": "cuda",
+  "device_name": "MetaX C550",
+  "runtime_cuda_attribute": "11.6",
+  "cases": [
+    {
+      "bits": 4,
+      "dim": 63,
+      "rows": 5148,
+      "exact": true,
+      "paired_check_s": 0.05181691516190767
+    },
+    {
+      "bits": 4,
+      "dim": 64,
+      "rows": 5126,
+      "exact": true,
+      "paired_check_s": 0.0064352089539170265
+    },
+    {
+      "bits": 4,
+      "dim": 129,
+      "rows": 5061,
+      "exact": true,
+      "paired_check_s": 0.008954776916652918
+    },
+    {
+      "bits": 4,
+      "dim": 384,
+      "rows": 5081,
+      "exact": true,
+      "paired_check_s": 0.012323956936597824
+    },
+    {
+      "bits": 8,
+      "dim": 63,
+      "rows": 5117,
+      "exact": true,
+      "paired_check_s": 0.005031659966334701
+    },
+    {
+      "bits": 8,
+      "dim": 64,
+      "rows": 5064,
+      "exact": true,
+      "paired_check_s": 0.0047903540544211864
+    },
+    {
+      "bits": 8,
+      "dim": 129,
+      "rows": 5137,
+      "exact": true,
+      "paired_check_s": 0.006956116063520312
+    },
+    {
+      "bits": 8,
+      "dim": 384,
+      "rows": 5148,
+      "exact": true,
+      "paired_check_s": 0.010131350019946694
+    }
+  ]
+}
